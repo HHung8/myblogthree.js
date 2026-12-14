@@ -1,0 +1,3 @@
+export interface Links { blog: () => void; youtube: () => void; lingo: () => void }
+export type ObjectId = keyof Links
+export type Vec3 = [number, number, number]

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --color-bg: #15252e;
+  --color-card: #2d5663;
+  --color-field: #1f323b;
+  --color-mint: #93f0dc;
+  --color-muted: #9fb3b5;
+}
+
+body { @apply bg-bg text-slate-100 font-sans antialiased; }
+:focus-visible { outline: 2px solid var(--color-mint); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
