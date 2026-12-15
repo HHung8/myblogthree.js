@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { CAMERA, EFFECTS, FIRE, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
+import { CAMERA, EFFECTS, FIRE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
 import { Embers, FallingLeaves, Fireflies, Flame, Smoke, Stars } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
@@ -51,6 +51,41 @@ function WallTexts({ items }: { items: { text: string; top: number; size: number
         </Text>
       ))}
     </>
+  )
+}
+
+function WallImage({ url }: { url: string }) {
+  const [tex, setTex] = useState<THREE.Texture | null>(null)
+  useEffect(() => {
+    let alive = true
+    let loaded: THREE.Texture | null = null
+    setTex(null)
+    new THREE.TextureLoader().load(url, (t) => {
+      if (!alive) { t.dispose(); return }
+      t.colorSpace = THREE.SRGBColorSpace
+      t.magFilter = THREE.NearestFilter
+      t.minFilter = THREE.NearestFilter
+      t.generateMipmaps = false
+      loaded = t
+      setTex(t)
+    }, undefined, () => setTex(null))
+    return () => { alive = false; loaded?.dispose() }
+  }, [url])
+  if (!tex) return null
+
+  const img = tex.image as { width: number; height: number }
+  const k = Math.min((WALL_LEN - 0.6) / img.width, (WALL_H - 0.6) / img.height)
+  const w = img.width * k, h = img.height * k
+  return (
+    <group position={[0, WALL_H / 2, 0.02]}>
+      <mesh>
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+      <Line
+        points={[[-w / 2, -h / 2, 0.001], [w / 2, -h / 2, 0.001], [w / 2, h / 2, 0.001], [-w / 2, h / 2, 0.001], [-w / 2, -h / 2, 0.001]]}
+        color={THEME.accent} lineWidth={2} />
+    </group>
   )
 }
 
@@ -214,6 +249,13 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
     c.setAzimuthalAngle?.(THREE.MathUtils.damp(a, target, 1.5, dt))
     c.update()
   })
+  const leftItems = hoverId
+    ? [
+      { text: INFO[hoverId].title, ...HOVER_TEXT.title },
+      { text: INFO[hoverId].desc, ...HOVER_TEXT.desc },
+    ]
+    : TEXT.walls.left
+  const backImage = hoverId ? HOVER_IMAGES[hoverId] : undefined
   return (
     <>
       <color attach="background" args={[THEME.sceneBackground]} />
@@ -273,8 +315,12 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
           </>
         )}
       </group>
-      <Wall pos={L.wallBack.position} rotY={L.wallBack.rotationY}><WallTexts items={TEXT.walls.back} /></Wall>
-      <Wall pos={L.wallLeft.position} rotY={L.wallLeft.rotationY}><WallTexts items={TEXT.walls.left} /></Wall>
+      <Wall pos={L.wallBack.position} rotY={L.wallBack.rotationY}>
+        {backImage ? <WallImage url={backImage} /> : <WallTexts items={TEXT.walls.back} />}
+      </Wall>
+      <Wall pos={L.wallLeft.position} rotY={L.wallLeft.rotationY}>
+        <WallTexts items={leftItems} />
+      </Wall>
       <FitCamera />
 
       <OrbitControls target={O.target} enablePan={false} enableZoom={false}

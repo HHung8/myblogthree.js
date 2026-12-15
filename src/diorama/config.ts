@@ -14,7 +14,7 @@
  *  Đơn vị vị trí: "ô voxel" (1 ô = 0.1 đơn vị thế giới). x = ngang, y = cao, z = sâu (về phía camera).
  *  Góc xoay: radian (3.14 ≈ quay nửa vòng).
  */
-import type { ObjectId, Vec3 } from './types'
+import type { ObjectId, Vec3 } from './types';
 
 /* ─────────────────────────── 1. THEME ─────────────────────────── */
 export const THEME = {
@@ -65,10 +65,10 @@ export const TEXT = {
 
 /** Popup khi bấm vào đồ vật (id khớp với `links` trong pages/About.tsx) */
 export const INFO: Record<ObjectId, { title: string; desc: string; cta: string }> = {
-  blog: { title: 'Blog', desc: 'Ghi chép về hành trình làm app indie: kỹ thuật, bài học và những thứ mình đang thử.', cta: 'Mở blog' },
-  youtube: { title: 'YouTube', desc: 'Video về quá trình làm app, từ ý tưởng đến lúc phát hành.', cta: 'Mở YouTube' },
+  blog: { title: 'Blog', desc: 'Ghi chép về hành trình làm app lingoapp: kỹ thuật, bài học và những thứ mình đang thử.', cta: 'Mở blog' },
+  youtube: { title: 'YouTube', desc: 'Video về hành trình du lịch của mình', cta: 'Mở YouTube' },
   lingo: { title: 'Lingo', desc: 'Ứng dụng mình làm để học ngôn ngữ mỗi ngày.', cta: 'Mở Lingo' },
-  painting: { title: 'Tranh vẽ', desc: 'Một số bức tranh mình vẽ trong thời gian rảnh.', cta: 'Xem tranh' },
+  painting: { title: 'Khung ảnh', desc: 'Một số bức ảnh mình chụp khi du lịch.', cta: 'Xem tranh' },
 }
 
 /* ─────────────────────────── 3. LAYOUT ─────────────────────────── */
@@ -100,6 +100,17 @@ export const LAYOUT = {
 /** Ảnh hiện trên màn hình LCD máy ảnh, ví dụ '/photo.jpg' (đặt file trong thư mục public/). undefined = hình mặc định */
 export const PHOTO_URL: string | undefined = undefined
 
+export const HOVER_IMAGES: Record<ObjectId, string | undefined> = {
+  blog: '/hover-blog.jpg',
+  lingo: '/hover-lingo.jpg',
+  youtube: '',
+  painting: '/hover-painting.jpg',
+}
+
+export const HOVER_TEXT = {
+  title: { top: 0.2, size: 0.6, lineHeight: 1.15 },
+  desc: { top: 1.25, size: 0.26, lineHeight: 1.4 },
+}
 /* ─────────────────────────── 4. CAMERA ─────────────────────────── */
 export const CAMERA = {
   position: [8.8, 11.9, 11] as Vec3,
@@ -160,3 +171,4 @@ export const TERRAIN = {
   flowerDensity: 0.12, // 0 → không hoa, càng lớn càng nhiều (mỗi ô tối đa 2 bông)
   flowerColors: ['#e0102b', '#ff5a00', '#ffb000', '#e8007f', '#7b1fd6', '#1f5bff', '#ff2e8a', '#00a86b', '#ffffff'],
 }
+
