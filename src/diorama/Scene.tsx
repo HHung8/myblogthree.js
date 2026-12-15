@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { CAMERA, EFFECTS, FIRE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
+import { CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
 import { Embers, FallingLeaves, Fireflies, Flame, Smoke, Stars } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
@@ -55,36 +55,65 @@ function WallTexts({ items }: { items: { text: string; top: number; size: number
 }
 
 function WallImage({ url }: { url: string }) {
-  const [tex, setTex] = useState<THREE.Texture | null>(null)
+  const [tex, setTex] = useState<THREE.CanvasTexture | null>(null)
+
   useEffect(() => {
     let alive = true
-    let loaded: THREE.Texture | null = null
+    let created: THREE.CanvasTexture | null = null
     setTex(null)
-    new THREE.TextureLoader().load(url, (t) => {
-      if (!alive) { t.dispose(); return }
+
+    const img = new Image()
+    img.onload = () => {
+      if (!alive) return
+
+      // thu nhỏ ảnh xuống rất bé, khi phóng lên sẽ tự nhòe mờ
+      const frameRatio = HOVER_IMAGE.width / HOVER_IMAGE.height
+      const w = HOVER_IMAGE.resolution
+      const h = Math.max(1, Math.round(w / frameRatio))
+      const c = document.createElement('canvas')
+      c.width = w
+      c.height = h
+      const ctx = c.getContext('2d')!
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = 'high'
+      ctx.filter = `saturate(${HOVER_IMAGE.saturation})` // màu rực hơn
+
+      // cắt giữa ảnh cho vừa tỉ lệ khung (không bị méo)
+      const imgRatio = img.width / img.height
+      let sx = 0, sy = 0, sw = img.width, sh = img.height
+      if (imgRatio > frameRatio) {
+        sw = img.height * frameRatio
+        sx = (img.width - sw) / 2
+      } else {
+        sh = img.width / frameRatio
+        sy = (img.height - sh) / 2
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h)
+
+      const t = new THREE.CanvasTexture(c)
       t.colorSpace = THREE.SRGBColorSpace
-      t.magFilter = THREE.NearestFilter
-      t.minFilter = THREE.NearestFilter
+      t.magFilter = THREE.LinearFilter // phóng lên mượt = mờ
+      t.minFilter = THREE.LinearFilter
       t.generateMipmaps = false
-      loaded = t
+      created = t
       setTex(t)
-    }, undefined, () => setTex(null))
-    return () => { alive = false; loaded?.dispose() }
+    }
+    img.onerror = () => setTex(null)
+    img.src = url
+
+    return () => { alive = false; created?.dispose() }
   }, [url])
+
   if (!tex) return null
 
-  const img = tex.image as { width: number; height: number }
-  const k = Math.min((WALL_LEN - 0.6) / img.width, (WALL_H - 0.6) / img.height)
-  const w = img.width * k, h = img.height * k
+  const w = HOVER_IMAGE.width
+  const h = HOVER_IMAGE.height
   return (
-    <group position={[0, WALL_H / 2, 0.02]}>
-      <mesh>
+    <group position={[0, WALL_H / 2, -0.05]}>
+      <mesh renderOrder={-1}>
         <planeGeometry args={[w, h]} />
-        <meshBasicMaterial map={tex} toneMapped={false} />
+        <meshBasicMaterial map={tex} toneMapped={false} transparent opacity={HOVER_IMAGE.opacity} depthWrite={false} />
       </mesh>
-      <Line
-        points={[[-w / 2, -h / 2, 0.001], [w / 2, -h / 2, 0.001], [w / 2, h / 2, 0.001], [-w / 2, h / 2, 0.001], [-w / 2, -h / 2, 0.001]]}
-        color={THEME.accent} lineWidth={2} />
     </group>
   )
 }

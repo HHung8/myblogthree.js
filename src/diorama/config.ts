@@ -15,6 +15,9 @@
  *  Góc xoay: radian (3.14 ≈ quay nửa vòng).
  */
 import type { ObjectId, Vec3 } from './types';
+import paintingImg from '../assets/painting.jpg'
+import coderImg from '../assets/code.jpg'
+import youtubeImg from '../assets/youtube.jpg'
 
 /* ─────────────────────────── 1. THEME ─────────────────────────── */
 export const THEME = {
@@ -98,10 +101,18 @@ export const LAYOUT = {
 export const PHOTO_URL: string | undefined = undefined
 
 export const HOVER_IMAGES: Record<ObjectId, string | undefined> = {
-  blog: '/hover-blog.jpg',
+  blog: coderImg,
   lingo: '/hover-lingo.jpg',
-  youtube: '',
-  painting: '/hover-painting.jpg',
+  youtube: youtubeImg,
+  painting: paintingImg,
+}
+
+export const HOVER_IMAGE = {
+  opacity: 0.85,    // độ đậm của ảnh
+  resolution: 40,   // thấp hơn = nhòe hơn
+  saturation: 1.3,  // màu rực hơn
+  width: 4.8,       // chiều rộng khung ảnh (tường dài 5.35)
+  height: 3,      // chiều cao khung ảnh (tường cao 6.2)
 }
 
 export const HOVER_TEXT = {
