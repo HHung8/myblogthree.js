@@ -58,8 +58,7 @@ export const TEXT = {
       { text: 'Di chuột vào một vật để xem nó dẫn đến đâu. Bấm vào để xem chi tiết.', top: 0.2, size: 0.23, lineHeight: 1.4 },
     ],
     left: [
-      { text: 'Chào mừng đến\ntrang của mình :)', top: 0.2, size: 0.47, lineHeight: 1.15 },
-      { text: 'Mình là một lập trình viên web, thích làm các dự án nhỏ vui vui, và cũng thích vẽ vời, làm nhạc, chơi game, đi du lịch...', top: 1.65, size: 0.23, lineHeight: 1.4 },
+      { text: 'こんにちは私はHungです', top: 0.2, size: 0.47, lineHeight: 1.15 },
     ],
   },
 }
@@ -69,6 +68,7 @@ export const INFO: Record<ObjectId, { title: string; desc: string; cta: string }
   blog: { title: 'Blog', desc: 'Ghi chép về hành trình làm app indie: kỹ thuật, bài học và những thứ mình đang thử.', cta: 'Mở blog' },
   youtube: { title: 'YouTube', desc: 'Video về quá trình làm app, từ ý tưởng đến lúc phát hành.', cta: 'Mở YouTube' },
   lingo: { title: 'Lingo', desc: 'Ứng dụng mình làm để học ngôn ngữ mỗi ngày.', cta: 'Mở Lingo' },
+  painting: { title: 'Tranh vẽ', desc: 'Một số bức tranh mình vẽ trong thời gian rảnh.', cta: 'Xem tranh' },
 }
 
 /* ─────────────────────────── 3. LAYOUT ─────────────────────────── */
@@ -83,7 +83,7 @@ export const LAYOUT = {
   /** Đồ vật bấm được (mở popup). Đổi vị trí/xoay/kích thước tại đây. */
   blog: { position: [25, -0.06, 10.6], rotation: [0, 0.675, 0], scale: 0.9 } as Placement, // gốc cây + laptop
   lingo: { position: [26, -0.15, -5], rotation: [0, 0.8, 0], scale: 0.7 } as Placement, // cặp sách
-  youtube: { position: [-0.2, -0.9, 24], rotation: [0, 223, 0], scale: 0.45 } as Placement, // máy ảnh + chân máy
+  youtube: { position: [2.5, -0.9, 24], rotation: [0, 223, 0], scale: 0.45 } as Placement, // máy ảnh + chân máy
 
   /** Đồ trang trí. `visible: false` để ẩn. */
   tent: { visible: true, position: [13, 0, -19], rotation: [0, -0.6, 0], scale: 1 } as Placement & { visible: boolean },
@@ -91,7 +91,7 @@ export const LAYOUT = {
   lamp: { visible: true, position: [29, -0.05, 30], scale: 0.55 } as Placement & { visible: boolean },
   meditator: { visible: false, position: [6, -0.04, 14.4], rotation: [0, 3, 0], scale: 0.9 } as Placement & { visible: boolean }, // người ngồi thiền (đang ẩn)
   maple: { visible: true, position: [-14, 0, -13] } as Placement & { visible: boolean }, // cây phong cam
-
+  coffee: { visible: true, position: [3, 0, -12.5], rotation: [0, 0, 0], scale: 0.6 } as Placement & { visible: boolean },
   /** Vị trí hai tấm tường kính (đơn vị thế giới, không phải ô voxel) */
   wallBack: { position: [0.2, 0, -2.65] as Vec3, rotationY: 0 },
   wallLeft: { position: [-2.65, 0, 0.2] as Vec3, rotationY: Math.PI / 2 },
@@ -104,14 +104,14 @@ export const PHOTO_URL: string | undefined = undefined
 export const CAMERA = {
   position: [8.8, 11.9, 11] as Vec3,
   zoom: 150, // giá trị khởi tạo; FitCamera sẽ tự tính lại theo kích thước màn hình
-  near: -50,
+  near: 0.1,
   far: 100,
   dpr: [1.5, 2] as [number, number], // độ nét (giảm xuống [1, 1.5] nếu máy yếu)
   /** FitCamera: zoom = min(chiềuRộng / fit.width, chiềuCao / fit.height). Số càng lớn → cảnh càng nhỏ. */
   fit: { width: 8.8, height: 10.6 },
   /** Giới hạn khi người dùng kéo chuột xoay (radian) */
   orbit: {
-    target: [0, 2.5, 0] as Vec3,
+    target: [0, 3, 0] as Vec3,
     minPolarAngle: 0.75, maxPolarAngle: 1.25, // nghiêng lên/xuống
     minAzimuthAngle: 0.3, maxAzimuthAngle: 1.27, // xoay trái/phải
   },
@@ -128,7 +128,7 @@ export const POSTFX = {
   ao: { aoRadius: 0.25, intensity: 1.2, distanceFalloff: 1 }, // bóng đổ mềm ở góc
   outline: { color: 0xffffff, edgeStrength: 5 }, // viền trắng khi trỏ chuột vào đồ vật
   bloom: { luminanceThreshold: 1, luminanceSmoothing: 0.4, intensity: 0.9 }, // vầng sáng (lửa, đèn, màn hình)
-  saturation: 0.1, 
+  saturation: 0.1,
   contrast: 0.06,
   vignette: { offset: 0.35, darkness: 0.35 }, // tối dần ở bốn góc
 }

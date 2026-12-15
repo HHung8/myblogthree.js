@@ -12,6 +12,7 @@ export default function About() {
     blog: () => navigate('/'),
     youtube: () => window.open(YOUTUBE_URL, '_blank', 'noopener'),
     lingo: () => window.open(LINGO_URL, '_blank', 'noopener'),
+    painting: () => navigate('/painting'),
   }), [navigate])
 
   return (
