@@ -17,6 +17,7 @@ import { maple } from './models/trees'
 import type { ObjectId } from './types'
 import { Glow, TinyFlowers, V, Voxels } from './voxel'
 import { CoffeePerson } from './models/coffePerson'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 /* ───────────── Khung kính xanh (hai tấm tường phía sau) ───────────── */
 const { length: WALL_LEN, height: WALL_H } = THEME.wall
@@ -100,6 +101,7 @@ const hullMaterials = DIRS.map(() => {
   m.customProgramCacheKey = () => 'outline-hull'
   return m
 })
+
 
 /* Bọc một đồ vật: di chuột thì phóng nhẹ + đổi con trỏ + hiện viền, bấm thì mở popup.
  * `highlight` = hiện viền theo vòng tự chạy (không phóng to). */
@@ -202,6 +204,16 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
     },
   }
   useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
+  const controls = useRef<OrbitControlsImpl>(null!)
+  const dragging = useRef(false)
+  useFrame((_, dt) => {
+    const c = controls.current
+    if (!c || dragging.current) return
+    const target = (O.minAzimuthAngle + O.maxAzimuthAngle) / 2
+    const a = c.getAzimuthalAngle()
+    c.setAzimuthalAngle?.(THREE.MathUtils.damp(a, target, 1.5, dt))
+    c.update()
+  })
   return (
     <>
       <color attach="background" args={[THEME.sceneBackground]} />
@@ -264,8 +276,14 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
       <Wall pos={L.wallBack.position} rotY={L.wallBack.rotationY}><WallTexts items={TEXT.walls.back} /></Wall>
       <Wall pos={L.wallLeft.position} rotY={L.wallLeft.rotationY}><WallTexts items={TEXT.walls.left} /></Wall>
       <FitCamera />
+
       <OrbitControls target={O.target} enablePan={false} enableZoom={false}
-        minPolarAngle={O.minPolarAngle} maxPolarAngle={O.maxPolarAngle} minAzimuthAngle={O.minAzimuthAngle} maxAzimuthAngle={O.maxAzimuthAngle} />
+        enableDamping dampingFactor={0.06} rotateSpeed={0.5}
+        minPolarAngle={O.minPolarAngle} maxPolarAngle={O.maxPolarAngle}
+        minAzimuthAngle={O.minAzimuthAngle} maxAzimuthAngle={O.maxAzimuthAngle}
+        onStart={() => { dragging.current = true }}
+        onEnd={() => { dragging.current = false }}
+      />
       <EffectComposer multisampling={0} stencilBuffer depthBuffer>
         <N8AO aoRadius={PX.ao.aoRadius} intensity={PX.ao.intensity} distanceFalloff={PX.ao.distanceFalloff} />
         <Bloom luminanceThreshold={PX.bloom.luminanceThreshold} luminanceSmoothing={PX.bloom.luminanceSmoothing} intensity={PX.bloom.intensity} mipmapBlur />

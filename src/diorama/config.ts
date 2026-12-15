@@ -25,7 +25,7 @@ export const THEME = {
     glass: '#5fd4ff', // mặt kính
     glassOpacity: 0.07,
     grid: '#4fb8dc', // lưới ô vuông
-    gridOpacity: 0.3,
+    gridOpacity: 0.12,
     length: 5.7, // chiều dài mỗi tấm tường
     height: 6.6,
     gridStep: 0.3, // khoảng cách các đường lưới
@@ -111,9 +111,9 @@ export const CAMERA = {
   fit: { width: 8.8, height: 10.6 },
   /** Giới hạn khi người dùng kéo chuột xoay (radian) */
   orbit: {
-    target: [0, 3, 0] as Vec3,
-    minPolarAngle: 0.75, maxPolarAngle: 1.25, // nghiêng lên/xuống
-    minAzimuthAngle: 0.3, maxAzimuthAngle: 1.27, // xoay trái/phải
+    target: [0, 2.8, 0] as Vec3,
+    minPolarAngle: 0.98, maxPolarAngle: 0.98,// nghiêng lên/xuống
+    minAzimuthAngle: 0.64, maxAzimuthAngle: 0.70, // xoay trái/phải
   },
 }
 
