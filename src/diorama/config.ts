@@ -14,6 +14,8 @@
  *  Đơn vị vị trí: "ô voxel" (1 ô = 0.1 đơn vị thế giới). x = ngang, y = cao, z = sâu (về phía camera).
  *  Góc xoay: radian (3.14 ≈ quay nửa vòng).
  */
+/// <reference types="vite/client" />
+
 import type { ObjectId, Vec3 } from './types';
 import paintingImg from '../assets/painting.jpg'
 import coderImg from '../assets/code.jpg'
