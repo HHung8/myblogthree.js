@@ -39,13 +39,11 @@ export const THEME = {
     radius: 14,
     width: 'min(90%, 380px)',
   },
-  hintText: 'rgb(165 243 252 / 0.9)', // dòng gợi ý góc dưới trái
 }
 
 /* ─────────────────────────── 2. TEXT ─────────────────────────── */
 export const TEXT = {
   loading: 'Đang tải cảnh 3D…',
-  hint: 'Kéo để xoay nhẹ. Di chuột vào giá vẽ, máy quay hoặc cuốn sách.', // dòng chữ dưới cùng khi chưa trỏ vào gì
   close: 'Đóng',
   /** URL font .ttf/.woff hỗ trợ tiếng Việt cho chữ trên tường (để undefined = font mặc định) */
   font: undefined as string | undefined,

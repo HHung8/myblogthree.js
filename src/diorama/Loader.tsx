@@ -70,9 +70,6 @@ export default function Loader({ ready }: { ready: boolean }) {
         <div className="dio-bar" style={{ margin: '0 auto 12px' }}>
           {pct > 0 ? <i style={{ width: `${pct}%` }} /> : <i className="idle" />}
         </div>
-        <p style={{ margin: 0, fontSize: 14, letterSpacing: '.04em', color: THEME.hintText }}>
-          {TEXT.loading.replace('…', '')}<span className="dio-dots" />
-        </p>
       </div>
     </div>
   )

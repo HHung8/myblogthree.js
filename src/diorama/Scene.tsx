@@ -231,7 +231,6 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
       window.clearTimeout(hoverTimer.current)
       if (id) {
         setHoverId(id)
-        onHover(id)
       } else {
         // chỉ coi là hết hover nếu 150ms sau vẫn chưa trỏ vào vật nào
         hoverTimer.current = window.setTimeout(() => { setHoverId(null); onHover(null) }, 150)
