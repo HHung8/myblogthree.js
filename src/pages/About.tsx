@@ -20,9 +20,6 @@ export default function About() {
       <Suspense fallback={<p className="p-10 text-white/70">{TEXT.loading}</p>}>
         <Diorama links={links} onHover={setHover} />
       </Suspense>
-      <p className="pointer-events-none absolute bottom-4 left-5 text-sm" style={{ color: THEME.hintText }} aria-live="polite">
-        {hover ?? TEXT.hint}
-      </p>
     </div>
   )
 }
