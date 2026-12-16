@@ -1,23 +1,59 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import { THEME } from './config'
 
 const R = 86
 const C = 2 * Math.PI * R
+const SETTLE_MS = 400      // phải "yên" liên tục ngần này ms mới coi là tải xong
+const MAX_WAIT_MS = 30000  // chốt an toàn, tránh kẹt loader vô hạn khi asset lỗi
+const FADE_MS = 700
 
-/** Loader: đống lửa trại pixel trong vòng tiến trình tròn. Mờ dần khi `ready` = true */
+/**
+ * Loader: đống lửa trại pixel trong vòng tiến trình tròn.
+ * Chỉ mờ dần (và cho vào app) khi dữ liệu đã tải đầy đủ:
+ *   ready (app báo xong) + không còn asset đang tải + loaded >= total,
+ * và trạng thái đó phải ổn định liên tục SETTLE_MS (debounce).
+ * Hoạt động giống nhau ở cả dev (StrictMode, HMR) và production (cache, file nhỏ).
+ */
 export default function Loader({ ready }: { ready: boolean }) {
-  const { progress } = useProgress()
-  const [gone, setGone] = useState(false)
+  const { progress, active, loaded, total, errors } = useProgress()
+  const [done, setDone] = useState(false) // dữ liệu đã tải xong thật sự
+  const [gone, setGone] = useState(false) // đã mờ xong, gỡ khỏi DOM
+  const maxPct = useRef(0)
 
+  // total === 0: không có asset nào cần tải (production có cache) -> vẫn cho vào
+  const allLoaded =
+    ready && !active && (total === 0 || (loaded >= total && progress >= 100))
+
+  // Debounce: nếu trong SETTLE_MS có asset mới bắt đầu tải, allLoaded đổi -> hủy timer
   useEffect(() => {
-    if (!ready) return
-    const t = setTimeout(() => setGone(true), 700)
+    if (done || !allLoaded) return
+    const t = setTimeout(() => setDone(true), SETTLE_MS)
     return () => clearTimeout(t)
-  }, [ready])
+  }, [allLoaded, done])
+
+  // Chốt an toàn: ready mà vẫn kẹt (vd. asset lỗi) thì vẫn cho vào sau MAX_WAIT_MS
+  useEffect(() => {
+    if (done || !ready) return
+    const t = setTimeout(() => {
+      if (errors.length) console.warn('[Loader] Asset lỗi:', errors)
+      setDone(true)
+    }, MAX_WAIT_MS)
+    return () => clearTimeout(t)
+  }, [ready, done, errors])
+
+  // Sau khi mờ xong thì gỡ khỏi DOM
+  useEffect(() => {
+    if (!done) return
+    const t = setTimeout(() => setGone(true), FADE_MS)
+    return () => clearTimeout(t)
+  }, [done])
 
   if (gone) return null
-  const pct = ready ? 100 : Math.round(progress)
+
+  // % luôn tăng, không tụt về 0 khi có đợt tải mới (hay gặp ở dev/HMR)
+  maxPct.current = Math.max(maxPct.current, Math.round(progress))
+  const pct = done ? 100 : Math.min(maxPct.current, 99) // chưa xong thì tối đa 99%
   const idle = pct <= 0
 
   return (
@@ -25,8 +61,8 @@ export default function Loader({ ready }: { ready: boolean }) {
       position: 'absolute', inset: 0, zIndex: 20,
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20,
       background: THEME.pageBackground, color: THEME.accent,
-      opacity: ready ? 0 : 1, transition: 'opacity 0.7s ease',
-      pointerEvents: ready ? 'none' : 'auto',
+      opacity: done ? 0 : 1, transition: `opacity ${FADE_MS / 1000}s ease`,
+      pointerEvents: done ? 'none' : 'auto',
     }}>
       <style>{`
         .dio-circle { position: relative; width: 184px; height: 184px; display: grid; place-items: center; }
