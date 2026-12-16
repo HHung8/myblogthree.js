@@ -132,13 +132,13 @@ export const HOVER_TEXT = {
 }
 /* ─────────────────────────── 4. CAMERA ─────────────────────────── */
 export const CAMERA = {
-  position: [8.8, 11.9, 11] as Vec3,
+  position: [8.8, 12, 11] as Vec3,
   zoom: 150, // giá trị khởi tạo; FitCamera sẽ tự tính lại theo kích thước màn hình
   near: 0.1,
   far: 100,
   dpr: [1.5, 2] as [number, number], // độ nét (giảm xuống [1, 1.5] nếu máy yếu)
   /** FitCamera: zoom = min(chiềuRộng / fit.width, chiềuCao / fit.height). Số càng lớn → cảnh càng nhỏ. */
-  fit: { width: 8.8, height: 12 },
+  fit: { width: 9, height: 11},
   /** Giới hạn khi người dùng kéo chuột xoay (radian) */
   orbit: {
     target: [0, 2.8, 0] as Vec3,

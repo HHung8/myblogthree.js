@@ -66,7 +66,6 @@ function WallImage({ url }: { url: string }) {
     const img = new Image()
     img.onload = () => {
       if (!alive) return
-
       // thu nhỏ ảnh xuống rất bé, khi phóng lên sẽ tự nhòe mờ
       const frameRatio = HOVER_IMAGE.width / HOVER_IMAGE.height
       const w = HOVER_IMAGE.resolution
@@ -134,7 +133,7 @@ function FitCamera() {
  * mỗi bản lệch vài pixel theo một hướng, chỉ vẽ ngoài vùng mặt nạ → ra viền bao ngoài.
  */
 const GLOW_COLOR = '#ffd27a' // màu ánh sáng
-const GLOW_POWER = 1.8 // > 1 để bloom toả sáng; càng lớn càng chói
+const GLOW_POWER = 2 // > 1 để bloom toả sáng; càng lớn càng chói
 /* Các lớp từ trong ra ngoài: px = độ toả (pixel), opacity = độ đậm */
 const GLOW_RINGS = [
   { px: 3, opacity: 0.9 },
