@@ -40,7 +40,7 @@ function Footer() {
         <button onClick={() => window.dispatchEvent(new CustomEvent('diorama-open', { detail: id }))} style={{
           padding: '12px 20px', border: 'none', background: GOLD, color: NAVY,
           fontSize: 16, fontWeight: 700, cursor: 'pointer',
-        }}>Mở</button>
+        }}>Open</button>
       )}
     </div>
   )
