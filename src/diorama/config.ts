@@ -17,11 +17,11 @@
 /// <reference types="vite/client" />
 
 import type { ObjectId, Vec3 } from './types';
-import paintingImg from '../assets/painting.jpg'
-import coderImg from '../assets/code.jpg'
-import youtubeImg from '../assets/youtube.jpg'
-import lingoImg  from '../assets/lingo.jpg'
-import aboutMeImg from '../assets/aboutme.jpg'
+import paintingImg from '../assets/painting.webp'
+import coderImg from '../assets/code.webp'
+import youtubeImg from '../assets/youtube.webp'
+import lingoImg  from '../assets/lingo.webp'
+import aboutMeImg from '../assets/aboutme.webp'
 
 /* ─────────────────────────── 1. THEME ─────────────────────────── */
 export const THEME = {
