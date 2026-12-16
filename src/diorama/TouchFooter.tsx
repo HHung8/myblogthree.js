@@ -4,6 +4,7 @@ import { ABOUT_ME, INFO } from './config'
 import type { ObjectId } from './types'
 
 export const TOUCH = window.matchMedia('(hover: none)').matches
+console.log(`check touchi123`, TOUCH);
 
 const GOLD = '#f2c777', NAVY = '#141832', LINE = '#2b3563'
 
