@@ -158,7 +158,7 @@ function makeOutline() {
     const angle = (i / GLOW_STEPS) * Math.PI * 2
     const m = new THREE.MeshBasicMaterial({
       color: new THREE.Color(GLOW_COLOR).multiplyScalar(GLOW_POWER), toneMapped: false,
-      transparent: true, opacity: ring.opacity,
+      transparent: true, opacity: 0,
       depthTest: false, depthWrite: false,
       // chỉ vẽ vào pixel còn trống rồi đánh dấu, để các bản sao không chồng đậm lên nhau
       stencilWrite: true, stencilRef: 0, stencilFunc: THREE.EqualStencilFunc,
@@ -167,6 +167,7 @@ function makeOutline() {
     m.userData.off = [Math.cos(angle) * ring.px, Math.sin(angle) * ring.px]
     m.userData.order = 1001 + level // lớp trong vẽ trước
     m.userData.uOff = uOff
+    m.userData.opacity = ring.opacity // độ đậm tối đa
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uOff = uOff
       shader.vertexShader = shader.vertexShader
@@ -178,8 +179,6 @@ function makeOutline() {
   }))
   return { mask, hulls }
 }
-
-const OUTLINE = makeOutline()
 
 /* ───────────── Vật hover được ───────────── */
 type ExtraId = 'coffee'
@@ -205,11 +204,16 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
   const outlines = useRef<[THREE.Object3D, THREE.Object3D][]>([]) // [vật gốc, bản sao viền]
   const gl = useThree((st) => st.gl)
   const dom = gl.domElement
+  const glow = useMemo(makeOutline, []) // mỗi vật có vật liệu riêng để mờ/rõ độc lập
+  const level = useRef(0) // độ sáng hiện tại: 0 = tắt, 1 = sáng hết
+  const [mounted, setMounted] = useState(false) // còn gắn quầng sáng hay không
+  useEffect(() => { if (highlight) setMounted(true) }, [highlight])
+  useEffect(() => () => { glow.mask.dispose(); glow.hulls.forEach((m) => m.dispose()) }, [glow])
 
   // Hiện viền: nhân bản mỗi mesh thành mặt nạ + các vỏ trắng, gỡ đi khi hết hover/highlight
   useEffect(() => {
-    if (!highlight) return
-    const { mask, hulls } = OUTLINE
+    if (!mounted) return
+    const { mask, hulls } = glow
     const size = gl.getDrawingBufferSize(new THREE.Vector2())
     hulls.forEach((m) => {
       const [x, y] = m.userData.off
@@ -242,9 +246,16 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
     })
     added.forEach(([p, c]) => p.add(c))
     return () => { added.forEach(([p, c]) => p.remove(c)); outlines.current = [] }
-  }, [highlight, gl])
+  }, [mounted, gl, glow])
 
-  useFrame(() => {
+  useFrame((_, dt) => {
+    // hiện dần / tắt dần
+    if (mounted) {
+      level.current = THREE.MathUtils.clamp(level.current + (highlight ? dt / FADE_IN : -dt / FADE_OUT), 0, 1)
+      const eased = THREE.MathUtils.smoothstep(level.current, 0, 1)
+      glow.hulls.forEach((m) => { m.opacity = m.userData.opacity * eased })
+      if (!highlight && level.current === 0) setMounted(false)
+    }
     // viền chạy theo khi lửa hoặc người chuyển động
     outlines.current.forEach(([src, c]) => {
       c.position.copy(src.position); c.quaternion.copy(src.quaternion); c.scale.copy(src.scale)
@@ -281,18 +292,33 @@ const Place = ({ p, children }: { p: Placement; children: React.ReactNode }) => 
   <group position={p.position} rotation={p.rotation} scale={p.scale}>{children}</group>
 )
 
-/* Vòng viền tự chạy: tranh → máy ảnh → laptop → cặp sách → người uống cà phê → lặp lại */
-const ORDER: HoverId[] = ['painting', 'youtube', 'blog', 'lingo', 'coffee']
-const STEP_MS = 2000 // mỗi vật sáng viền bao lâu (mili giây)
+/* Quầng sáng tự chạy: chọn ngẫu nhiên một vật, sáng dần, tắt dần, nghỉ một nhịp rồi sang vật khác */
+const GLOW_ITEMS: HoverId[] = ['painting', 'youtube', 'blog', 'lingo', 'coffee']
+const FADE_IN = 0.7 // thời gian sáng dần (giây)
+const FADE_OUT = 0.9 // thời gian tắt dần (giây)
+const HOLD_MS = 1800 // thời gian từ lúc bắt đầu sáng đến lúc bắt đầu tắt
+const PAUSE_MS = 1100 // thời gian từ lúc bắt đầu tắt đến lúc vật khác sáng
 
 export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void; onHover: (id: ObjectId | null) => void }) {
   const L = LAYOUT, O = CAMERA.orbit, FX = EFFECTS, PX = POSTFX
-  const [step, setStep] = useState(0)
+  const [autoId, setAutoId] = useState<HoverId | null>(null)
+  const lastId = useRef<HoverId | null>(null)
   const [hoverId, setHoverId] = useState<HoverId | null>(null)
   useEffect(() => {
-    if (hoverId) return // đang hover: dừng vòng chạy
-    const t = setInterval(() => setStep((s) => (s + 1) % ORDER.length), STEP_MS)
-    return () => clearInterval(t)
+    if (hoverId) { setAutoId(null); return } // đang hover: dừng tự chạy
+    let timer: number
+    const show = () => {
+      const choices = GLOW_ITEMS.filter((id) => id !== lastId.current) // không lặp lại vật vừa sáng
+      const next = choices[Math.floor(Math.random() * choices.length)]
+      lastId.current = next
+      setAutoId(next)
+      timer = window.setTimeout(() => {
+        setAutoId(null)
+        timer = window.setTimeout(show, PAUSE_MS)
+      }, HOLD_MS)
+    }
+    timer = window.setTimeout(show, 600)
+    return () => window.clearTimeout(timer)
   }, [hoverId])
 
   // Điện thoại: báo cho thanh dưới đáy biết đang chọn vật nào
@@ -310,8 +336,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
     return () => window.removeEventListener('diorama-open', open)
   }, [onSelect])
 
-  // Khi đang hover một vật thì tạm dừng vòng chạy
-  const lit = (id: HoverId) => (hoverId ? hoverId === id : ORDER[step] === id)
+  const lit = (id: HoverId) => (hoverId ? hoverId === id : autoId === id)
   const hoverTimer = useRef<number>()
   const interactive = {
     onSelect,
@@ -344,7 +369,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
     ]
     : TEXT.walls.left
   const backItems = TOUCH
-    ? [{ ...TEXT.walls.back[0], text: 'Chạm vào một vật để xem, rồi bấm Mở ở bên dưới.' }]
+    ? [{ ...TEXT.walls.back[0], text: 'Tap an object to preview it, then press Open below.' }]
     : TEXT.walls.back
   const backImage = hoverId ? (isExtra(hoverId) ? HOVER_EXTRA[hoverId].image : HOVER_IMAGES[hoverId]) : undefined
   return (
