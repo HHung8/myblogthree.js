@@ -20,7 +20,7 @@ import type { ObjectId, Vec3 } from './types';
 import paintingImg from '../assets/painting.webp'
 import coderImg from '../assets/code.webp'
 import youtubeImg from '../assets/youtube.webp'
-import lingoImg  from '../assets/lingo.webp'
+import lingoImg from '../assets/lingo.webp'
 import aboutMeImg from '../assets/aboutme.webp'
 
 /* ─────────────────────────── 1. THEME ─────────────────────────── */
@@ -50,32 +50,41 @@ export const THEME = {
 
 /* ─────────────────────────── 2. TEXT ─────────────────────────── */
 export const TEXT = {
-  loading: 'Đang tải cảnh 3D…',
-  close: 'Đóng',
-  /** URL font .ttf/.woff hỗ trợ tiếng Việt cho chữ trên tường (để undefined = font mặc định) */
-  font: undefined as string | undefined,
-  /**
-   * Chữ trên hai tấm tường kính.
-   * `top` = khoảng cách từ mép trên tường xuống; `size` = cỡ chữ; xuống dòng bằng \n
-   */
+  font: '/fonts/VT323-Regular.ttf',
   walls: {
     back: [
-      { text: 'Di chuột vào một vật để xem nó dẫn đến đâu. Bấm vào để xem chi tiết.', top: 0.2, size: 0.23, lineHeight: 1.4 },
+      { text: 'Hover over an object to see where it leads. Click to explore.', top: 0.2, size: 0.28, lineHeight: 1.2 },
     ],
     left: [
-      { text: 'こんにちは私はHungです', top: 0.2, size: 0.42, lineHeight: 1.15 },
+      { text: "Welcome to\nmy little world!", top: 0.2, size: 0.52, lineHeight: 1.05 },
+      { text: "I'm Hung. Pull up a seat by the fire\nand take a look around.", top: 1.5, size: 0.28, lineHeight: 1.2 },
     ],
   },
 }
 
 /** Popup khi bấm vào đồ vật (id khớp với `links` trong pages/About.tsx) */
 export const INFO: Record<ObjectId, { title: string; desc: string; cta: string }> = {
-  blog: { title: 'Blog', desc: 'Ghi chép về hành trình làm app lingoapp: kỹ thuật, bài học và những thứ mình đang thử.', cta: 'Mở blog' },
-  youtube: { title: 'YouTube', desc: 'Video về hành trình du lịch của mình', cta: 'Mở YouTube' },
-  lingo: { title: 'Lingo', desc: 'Ứng dụng mình làm để học ngôn ngữ mỗi ngày.', cta: 'Mở Lingo' },
-  painting: { title: 'Khung ảnh', desc: 'Một số bức ảnh mình chụp khi du lịch.', cta: 'Xem tranh' },
+  blog: {
+    title: 'Dev Journal',
+    desc: 'The story of building Lingo,\none commit at a time.\n\nTech notes, lessons learned,\nbugs that kept me up at night\nand experiments I am still trying.',
+    cta: 'Read the blog',
+  },
+  youtube: {
+    title: 'Travel Videos',
+    desc: 'Come along on my journeys.\n\nNew places, local food,\nsmall everyday moments\nand everything that happens\non the road in between.',
+    cta: 'Watch on YouTube',
+  },
+  lingo: {
+    title: 'Lingo',
+    desc: 'A language-learning app\nI am building myself.\n\nLearn new words, review them\nand keep your streak going.\nA little practice every day\ngoes a long way.',
+    cta: 'Try Lingo',
+  },
+  painting: {
+    title: 'Photo Gallery',
+    desc: 'Moments I caught on my travels.\n\nQuiet streets, wide skies\nand faces I met along the way.\nEvery frame has a story.',
+    cta: 'View photos',
+  },
 }
-
 /* ─────────────────────────── 3. LAYOUT ─────────────────────────── */
 export type Placement = { position: Vec3; rotation?: Vec3; scale?: number }
 
@@ -138,7 +147,7 @@ export const CAMERA = {
   far: 100,
   dpr: [1.5, 2] as [number, number], // độ nét (giảm xuống [1, 1.5] nếu máy yếu)
   /** FitCamera: zoom = min(chiềuRộng / fit.width, chiềuCao / fit.height). Số càng lớn → cảnh càng nhỏ. */
-  fit: { width: 9, height: 11},
+  fit: { width: 9, height: 11 },
   /** Giới hạn khi người dùng kéo chuột xoay (radian) */
   orbit: {
     target: [0, 2.8, 0] as Vec3,

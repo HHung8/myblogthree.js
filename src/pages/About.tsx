@@ -17,7 +17,7 @@ export default function About() {
 
   return (
     <div className="relative h-[calc(100vh)] min-h-[480px]" style={{ background: THEME.pageBackground }}>
-      <Suspense fallback={<p className="p-10 text-white/70">{TEXT.loading}</p>}>
+      <Suspense>
         <Diorama links={links} onHover={setHover} />
       </Suspense>
     </div>
