@@ -133,12 +133,16 @@ function FitCamera() {
  * Cách làm: mặt nạ ghi stencil = 1 ở nơi vật hiện ra; sau đó vẽ nhiều bản sao trắng,
  * mỗi bản lệch vài pixel theo một hướng, chỉ vẽ ngoài vùng mặt nạ → ra viền bao ngoài.
  */
-const OUTLINE_PX = 6 // độ dày viền (pixel)
-
-const DIRS: [number, number][] = Array.from({ length: 16 }, (_, i) => {
-  const a = (i / 16) * Math.PI * 2
-  return [Math.cos(a), Math.sin(a)]
-})
+const GLOW_COLOR = '#ffd27a' // màu ánh sáng
+const GLOW_POWER = 1.8 // > 1 để bloom toả sáng; càng lớn càng chói
+/* Các lớp từ trong ra ngoài: px = độ toả (pixel), opacity = độ đậm */
+const GLOW_RINGS = [
+  { px: 3, opacity: 0.9 },
+  { px: 6, opacity: 0.5 },
+  { px: 10, opacity: 0.25 },
+  { px: 15, opacity: 0.1 },
+]
+const GLOW_STEPS = 12 // số bản sao mỗi lớp; giảm xuống 8 nếu điện thoại bị giật
 
 function makeOutline() {
   const mask = new THREE.MeshBasicMaterial({
@@ -149,13 +153,19 @@ function makeOutline() {
     stencilZFail: THREE.ReplaceStencilOp,
     stencilZPass: THREE.ReplaceStencilOp,
   })
-  const hulls = DIRS.map(() => {
+  const hulls = GLOW_RINGS.flatMap((ring, level) => Array.from({ length: GLOW_STEPS }, (_, i) => {
     const uOff = { value: new THREE.Vector2() }
+    const angle = (i / GLOW_STEPS) * Math.PI * 2
     const m = new THREE.MeshBasicMaterial({
-      color: POSTFX.outline.color, toneMapped: false,
+      color: new THREE.Color(GLOW_COLOR).multiplyScalar(GLOW_POWER), toneMapped: false,
+      transparent: true, opacity: ring.opacity,
       depthTest: false, depthWrite: false,
-      stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+      // chỉ vẽ vào pixel còn trống rồi đánh dấu, để các bản sao không chồng đậm lên nhau
+      stencilWrite: true, stencilRef: 0, stencilFunc: THREE.EqualStencilFunc,
+      stencilZPass: THREE.IncrementStencilOp,
     })
+    m.userData.off = [Math.cos(angle) * ring.px, Math.sin(angle) * ring.px]
+    m.userData.order = 1001 + level // lớp trong vẽ trước
     m.userData.uOff = uOff
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uOff = uOff
@@ -165,7 +175,7 @@ function makeOutline() {
     }
     m.customProgramCacheKey = () => 'outline-hull'
     return m
-  })
+  }))
   return { mask, hulls }
 }
 
@@ -201,8 +211,9 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
     if (!highlight) return
     const { mask, hulls } = OUTLINE
     const size = gl.getDrawingBufferSize(new THREE.Vector2())
-    hulls.forEach((m, i) => {
-      m.userData.uOff.value.set(DIRS[i][0] * OUTLINE_PX * 2 / size.x, DIRS[i][1] * OUTLINE_PX * 2 / size.y)
+    hulls.forEach((m) => {
+      const [x, y] = m.userData.off
+      m.userData.uOff.value.set(x * 2 / size.x, y * 2 / size.y)
     })
 
     const added: [THREE.Object3D, THREE.Object3D][] = []
@@ -227,7 +238,7 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
         outlines.current.push([o, c])
       }
       make(mask, 1000)
-      hulls.forEach((hm) => make(hm, 1001))
+      hulls.forEach((hm) => make(hm, hm.userData.order))
     })
     added.forEach(([p, c]) => p.add(c))
     return () => { added.forEach(([p, c]) => p.remove(c)); outlines.current = [] }
