@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
 import { ABOUT_ME, INFO } from './config'
 import type { ObjectId } from './types'
 
@@ -7,7 +8,7 @@ export const TOUCH = window.matchMedia('(hover: none)').matches
 const GOLD = '#f2c777', NAVY = '#141832', LINE = '#2b3563'
 
 /** Thanh dưới đáy màn hình cho điện thoại. Nói chuyện với Scene qua sự kiện của window */
-export default function TouchFooter() {
+function Footer() {
   const [id, setId] = useState<ObjectId | 'coffee' | null>(null)
 
   useEffect(() => {
@@ -42,4 +43,18 @@ export default function TouchFooter() {
       )}
     </div>
   )
+}
+
+/* Tự gắn vào <body> khi Scene import file này, không cần đặt trong About.tsx */
+if (TOUCH) {
+  document.getElementById('diorama-footer')?.remove()
+  const host = document.createElement('div')
+  host.id = 'diorama-footer'
+  document.body.append(host)
+  createRoot(host).render(<Footer />)
+}
+
+/* Giữ để dòng <TouchFooter /> cũ (nếu có) không báo lỗi */
+export default function TouchFooter() {
+  return null
 }

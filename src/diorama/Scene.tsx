@@ -17,7 +17,7 @@ import { maple } from './models/trees'
 import type { ObjectId } from './types'
 import { Glow, TinyFlowers, V, Voxels } from './voxel'
 import { CoffeePerson } from './models/coffePerson'
-import { TOUCH } from './TouchFooter'
+import { TOUCH } from './TouchFooter' // import này cũng tự gắn thanh dưới đáy
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 /* ───────────── Khung kính xanh (hai tấm tường phía sau) ───────────── */
@@ -288,6 +288,9 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
   useEffect(() => {
     if (TOUCH) window.dispatchEvent(new CustomEvent('diorama-preview', { detail: hoverId }))
   }, [hoverId])
+
+  // Rời trang thì ẩn thanh dưới đáy
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent('diorama-preview', { detail: null })) }, [])
 
   // Điện thoại: bấm nút "Mở" trên thanh dưới đáy thì mở popup
   useEffect(() => {
