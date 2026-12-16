@@ -20,6 +20,8 @@ import type { ObjectId, Vec3 } from './types';
 import paintingImg from '../assets/painting.jpg'
 import coderImg from '../assets/code.jpg'
 import youtubeImg from '../assets/youtube.jpg'
+import lingoImg  from '../assets/lingo.jpg'
+import aboutMeImg from '../assets/aboutme.jpg'
 
 /* ─────────────────────────── 1. THEME ─────────────────────────── */
 export const THEME = {
@@ -85,7 +87,7 @@ export const FIRE = {
 export const LAYOUT = {
   /** Đồ vật bấm được (mở popup). Đổi vị trí/xoay/kích thước tại đây. */
   blog: { position: [20, -0.06, 10.6], rotation: [0, 0.675, 0], scale: 0.9 } as Placement, // gốc cây + laptop
-  lingo: { position: [21, -0.15, -4], rotation: [0, 0.8, 0], scale: 0.7 } as Placement, // cặp sách
+  lingo: { position: [21, -0.15, -4], rotation: [0, 0.8, 0], scale: 0.6 } as Placement, // cặp sách
   youtube: { position: [3, -0.1, 18], rotation: [0, 223, 0], scale: 0.45 } as Placement, // máy ảnh + chân máy
 
   /** Đồ trang trí. `visible: false` để ẩn. */
@@ -93,7 +95,7 @@ export const LAYOUT = {
   easel: { visible: true, position: [-15, -0.1, 13], rotation: [0, 0.9, 0], scale: 0.7 } as Placement & { visible: boolean }, // giá vẽ
   lamp: { visible: true, position: [28, 5, 30], scale: 0.55 } as Placement & { visible: boolean },
   maple: { visible: true, position: [-14, 0, -13] } as Placement & { visible: boolean }, // cây phong cam
-  coffee: { visible: true, position: [3, 0, -12.5], rotation: [0, 0, 0], scale: 0.6 } as Placement & { visible: boolean },
+  coffee: { visible: true, position: [3, 0, -12.5], rotation: [0, 0, 0], scale: 0.7 } as Placement & { visible: boolean },
   /** Vị trí hai tấm tường kính (đơn vị thế giới, không phải ô voxel) */
   wallBack: { position: [0.025, 0, -2.64] as Vec3, rotationY: 0 },
   wallLeft: { position: [-2.65, 0, 0.025] as Vec3, rotationY: Math.PI / 2 },
@@ -104,17 +106,24 @@ export const PHOTO_URL: string | undefined = undefined
 
 export const HOVER_IMAGES: Record<ObjectId, string | undefined> = {
   blog: coderImg,
-  lingo: '/hover-lingo.jpg',
+  lingo: lingoImg,
   youtube: youtubeImg,
   painting: paintingImg,
 }
 
+/** Nội dung hiện lên tường khi hover vào hình người */
+export const ABOUT_ME = {
+  title: 'About Me',
+  desc: 'Xin chào, mình là Hung. Mình làm app học ngôn ngữ và thích đi du lịch.',
+  image: aboutMeImg,
+}
+
 export const HOVER_IMAGE = {
-  opacity: 0.85,    // độ đậm của ảnh
-  resolution: 40,   // thấp hơn = nhòe hơn
-  saturation: 1.3,  // màu rực hơn
-  width: 4.8,       // chiều rộng khung ảnh (tường dài 5.35)
-  height: 3,      // chiều cao khung ảnh (tường cao 6.2)
+  opacity: 0.95,    // độ đậm của ảnh
+  resolution: 90,   // thấp hơn = nhòe hơn
+  saturation: 1.5,  // màu rực hơn
+  width: 4.9,       // chiều rộng khung ảnh (tường dài 5.35)
+  height: 4,      // chiều cao khung ảnh (tường cao 6.2)
 }
 
 export const HOVER_TEXT = {
@@ -181,4 +190,3 @@ export const TERRAIN = {
   flowerDensity: 0.12, // 0 → không hoa, càng lớn càng nhiều (mỗi ô tối đa 2 bông)
   flowerColors: ['#e0102b', '#ff5a00', '#ffb000', '#e8007f', '#7b1fd6', '#1f5bff', '#ff2e8a', '#00a86b', '#ffffff'],
 }
-

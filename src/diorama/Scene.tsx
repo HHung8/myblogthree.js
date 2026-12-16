@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
+import { ABOUT_ME, CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
 import { Embers, FallingLeaves, Fireflies, Flame, Smoke, Stars } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
@@ -134,58 +134,71 @@ function FitCamera() {
  */
 const OUTLINE_PX = 6 // độ dày viền (pixel)
 
-const maskMaterial = new THREE.MeshBasicMaterial({
-  colorWrite: false, depthWrite: false, depthTest: false,
-  stencilWrite: true, stencilRef: 1,
-  stencilFunc: THREE.AlwaysStencilFunc,
-  stencilFail: THREE.ReplaceStencilOp,
-  stencilZFail: THREE.ReplaceStencilOp,
-  stencilZPass: THREE.ReplaceStencilOp,
-})
-
 const DIRS: [number, number][] = Array.from({ length: 16 }, (_, i) => {
   const a = (i / 16) * Math.PI * 2
   return [Math.cos(a), Math.sin(a)]
 })
 
-const hullMaterials = DIRS.map(() => {
-  const uOff = { value: new THREE.Vector2() }
-  const m = new THREE.MeshBasicMaterial({
-    color: POSTFX.outline.color, toneMapped: false,
-    depthTest: false, depthWrite: false,
-    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+function makeOutline() {
+  const mask = new THREE.MeshBasicMaterial({
+    colorWrite: false, depthWrite: false, depthTest: false,
+    stencilWrite: true, stencilRef: 1,
+    stencilFunc: THREE.AlwaysStencilFunc,
+    stencilFail: THREE.ReplaceStencilOp,
+    stencilZFail: THREE.ReplaceStencilOp,
+    stencilZPass: THREE.ReplaceStencilOp,
   })
-  m.userData.uOff = uOff
-  m.onBeforeCompile = (shader) => {
-    shader.uniforms.uOff = uOff
-    shader.vertexShader = shader.vertexShader
-      .replace('void main() {', 'uniform vec2 uOff;\nvoid main() {')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position.xy += uOff * gl_Position.w;')
-  }
-  m.customProgramCacheKey = () => 'outline-hull'
-  return m
-})
+  const hulls = DIRS.map(() => {
+    const uOff = { value: new THREE.Vector2() }
+    const m = new THREE.MeshBasicMaterial({
+      color: POSTFX.outline.color, toneMapped: false,
+      depthTest: false, depthWrite: false,
+      stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+    })
+    m.userData.uOff = uOff
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uOff = uOff
+      shader.vertexShader = shader.vertexShader
+        .replace('void main() {', 'uniform vec2 uOff;\nvoid main() {')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n gl_Position.xy += uOff * gl_Position.w;')
+    }
+    m.customProgramCacheKey = () => 'outline-hull'
+    return m
+  })
+  return { mask, hulls }
+}
 
+const OUTLINE = makeOutline()
 
-/* Bọc một đồ vật: di chuột thì phóng nhẹ + đổi con trỏ + hiện viền, bấm thì mở popup.
- * `highlight` = hiện viền theo vòng tự chạy (không phóng to). */
+/* ───────────── Vật hover được ───────────── */
+type ExtraId = 'coffee'
+type HoverId = ObjectId | ExtraId
+
+/* Nội dung khi hover hình người (chỉnh trong config) */
+const HOVER_EXTRA: Record<ExtraId, { title: string; desc: string; image?: string }> = {
+  coffee: ABOUT_ME,
+}
+const isExtra = (id: HoverId): id is ExtraId => id === 'coffee'
+
+/* Bọc một đồ vật: di chuột thì đổi con trỏ + hiện viền, bấm thì mở popup.
+ * `highlight` = hiện viền theo vòng tự chạy. */
 function Interactive({ id, position, rotation, scale = 1, highlight = false, onSelect, onHover, children }: {
-  id: ObjectId; position: [number, number, number]; rotation?: [number, number, number]; scale?: number
+  id: HoverId; position: [number, number, number]; rotation?: [number, number, number]; scale?: number
   highlight?: boolean
-  onSelect: (id: ObjectId) => void; onHover: (id: ObjectId | null) => void
+  onSelect: (id: ObjectId) => void; onHover: (id: HoverId | null) => void
   children: React.ReactNode
 }) {
   const ref = useRef<THREE.Group>(null!)
-  const hov = useRef(false)
-  const [hovered, setHovered] = useState(false)
+  const outlines = useRef<[THREE.Object3D, THREE.Object3D][]>([]) // [vật gốc, bản sao viền]
   const gl = useThree((st) => st.gl)
   const dom = gl.domElement
 
   // Hiện viền: nhân bản mỗi mesh thành mặt nạ + các vỏ trắng, gỡ đi khi hết hover/highlight
   useEffect(() => {
     if (!highlight) return
+    const { mask, hulls } = OUTLINE
     const size = gl.getDrawingBufferSize(new THREE.Vector2())
-    hullMaterials.forEach((m, i) => {
+    hulls.forEach((m, i) => {
       m.userData.uOff.value.set(DIRS[i][0] * OUTLINE_PX * 2 / size.x, DIRS[i][1] * OUTLINE_PX * 2 / size.y)
     })
 
@@ -208,26 +221,33 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
         c.userData.isOutline = true
         c.raycast = () => { }
         added.push([o.parent!, c])
+        outlines.current.push([o, c])
       }
-      make(maskMaterial, 1000)
-      hullMaterials.forEach((hm) => make(hm, 1001))
+      make(mask, 1000)
+      hulls.forEach((hm) => make(hm, 1001))
     })
     added.forEach(([p, c]) => p.add(c))
-    return () => added.forEach(([p, c]) => p.remove(c))
+    return () => { added.forEach(([p, c]) => p.remove(c)); outlines.current = [] }
   }, [highlight, gl])
 
-  useFrame((_, dt) => {
-    const k = scale * (hov.current ? 1.04 : 1)
-    ref.current.scale.setScalar(THREE.MathUtils.damp(ref.current.scale.x, k, 12, dt))
+  useFrame(() => {
+    // viền chạy theo khi lửa hoặc người chuyển động
+    outlines.current.forEach(([src, c]) => {
+      c.position.copy(src.position); c.quaternion.copy(src.quaternion); c.scale.copy(src.scale)
+      c.visible = src.visible
+      if ((src as THREE.InstancedMesh).isInstancedMesh) (c as THREE.InstancedMesh).count = (src as THREE.InstancedMesh).count
+    })
   })
   useEffect(() => () => { dom.style.cursor = '' }, [dom])
   return (
     <group ref={ref} position={position} rotation={rotation} scale={scale}
       onPointerOver={(e) => {
-        e.stopPropagation(); hov.current = true; setHovered(true); dom.style.cursor = 'pointer'; onHover(id)
+        e.stopPropagation()
+        dom.style.cursor = isExtra(id) ? 'default' : 'pointer'
+        onHover(id)
       }}
-      onPointerOut={() => { hov.current = false; setHovered(false); dom.style.cursor = ''; onHover(null) }}
-      onClick={(e) => { e.stopPropagation(); onSelect(id) }}>
+      onPointerOut={() => { dom.style.cursor = ''; onHover(null) }}
+      onClick={(e) => { e.stopPropagation(); if (!isExtra(id)) onSelect(id) }}>
       {children}
     </group>
   )
@@ -238,25 +258,25 @@ const Place = ({ p, children }: { p: Placement; children: React.ReactNode }) => 
   <group position={p.position} rotation={p.rotation} scale={p.scale}>{children}</group>
 )
 
-/* Vòng viền tự chạy: tranh → máy ảnh → laptop → cặp sách → lặp lại */
-const ORDER: ObjectId[] = ['painting', 'youtube', 'blog', 'lingo']
+/* Vòng viền tự chạy: tranh → máy ảnh → laptop → cặp sách → người uống cà phê → lặp lại */
+const ORDER: HoverId[] = ['painting', 'youtube', 'blog', 'lingo', 'coffee']
 const STEP_MS = 2000 // mỗi vật sáng viền bao lâu (mili giây)
 
 export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void; onHover: (id: ObjectId | null) => void }) {
   const L = LAYOUT, O = CAMERA.orbit, FX = EFFECTS, PX = POSTFX
   const [step, setStep] = useState(0)
-  const [hoverId, setHoverId] = useState<ObjectId | null>(null)
+  const [hoverId, setHoverId] = useState<HoverId | null>(null)
   useEffect(() => {
     if (hoverId) return // đang hover: dừng vòng chạy
     const t = setInterval(() => setStep((s) => (s + 1) % ORDER.length), STEP_MS)
     return () => clearInterval(t)
   }, [hoverId])
   // Khi đang hover một vật thì tạm dừng vòng chạy
-  const lit = (id: ObjectId) => (hoverId ? hoverId === id : ORDER[step] === id)
+  const lit = (id: HoverId) => (hoverId ? hoverId === id : ORDER[step] === id)
   const hoverTimer = useRef<number>()
   const interactive = {
     onSelect,
-    onHover: (id: ObjectId | null) => {
+    onHover: (id: HoverId | null) => {
       window.clearTimeout(hoverTimer.current)
       if (id) {
         setHoverId(id)
@@ -277,13 +297,14 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
     c.setAzimuthalAngle?.(THREE.MathUtils.damp(a, target, 1.5, dt))
     c.update()
   })
-  const leftItems = hoverId
+  const info = hoverId ? (isExtra(hoverId) ? HOVER_EXTRA[hoverId] : INFO[hoverId]) : undefined
+  const leftItems = info
     ? [
-      { text: INFO[hoverId].title, ...HOVER_TEXT.title },
-      { text: INFO[hoverId].desc, ...HOVER_TEXT.desc },
+      { text: info.title, ...HOVER_TEXT.title },
+      { text: info.desc, ...HOVER_TEXT.desc },
     ]
     : TEXT.walls.left
-  const backImage = hoverId ? HOVER_IMAGES[hoverId] : undefined
+  const backImage = hoverId ? (isExtra(hoverId) ? HOVER_EXTRA[hoverId].image : HOVER_IMAGES[hoverId]) : undefined
   return (
     <>
       <color attach="background" args={[THEME.sceneBackground]} />
@@ -309,7 +330,12 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
           </Place>
         )}
         {/* Người uống cà phê bên đống lửa */}
-        {L.coffee.visible && <Place p={L.coffee}><CoffeePerson /></Place>}
+        {L.coffee.visible && (
+          <Interactive id="coffee" highlight={lit('coffee')}
+            position={L.coffee.position} rotation={L.coffee.rotation} scale={L.coffee.scale} {...interactive}>
+            <CoffeePerson />
+          </Interactive>
+        )}
         {/* Đèn lồng */}
         {L.lamp.visible && <Place p={L.lamp}><Lamp /></Place>}
 
