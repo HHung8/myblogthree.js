@@ -17,6 +17,7 @@ import { maple } from './models/trees'
 import type { ObjectId } from './types'
 import { Glow, TinyFlowers, V, Voxels } from './voxel'
 import { CoffeePerson } from './models/coffePerson'
+import { TOUCH } from './TouchFooter'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 /* ───────────── Khung kính xanh (hai tấm tường phía sau) ───────────── */
@@ -180,7 +181,9 @@ const HOVER_EXTRA: Record<ExtraId, { title: string; desc: string; image?: string
 }
 const isExtra = (id: HoverId): id is ExtraId => id === 'coffee'
 
-/* Bọc một đồ vật: di chuột thì đổi con trỏ + hiện viền, bấm thì mở popup.
+/* Bọc một đồ vật.
+ * Máy tính: di chuột thì hiện viền, bấm thì mở popup.
+ * Điện thoại: chạm thì chỉ xem trước, mở bằng nút trên thanh dưới đáy.
  * `highlight` = hiện viền theo vòng tự chạy. */
 function Interactive({ id, position, rotation, scale = 1, highlight = false, onSelect, onHover, children }: {
   id: HoverId; position: [number, number, number]; rotation?: [number, number, number]; scale?: number
@@ -243,11 +246,20 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
     <group ref={ref} position={position} rotation={rotation} scale={scale}
       onPointerOver={(e) => {
         e.stopPropagation()
+        if (TOUCH) return
         dom.style.cursor = isExtra(id) ? 'default' : 'pointer'
         onHover(id)
       }}
-      onPointerOut={() => { dom.style.cursor = ''; onHover(null) }}
-      onClick={(e) => { e.stopPropagation(); if (!isExtra(id)) onSelect(id) }}>
+      onPointerOut={() => {
+        if (TOUCH) return
+        dom.style.cursor = ''
+        onHover(null)
+      }}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (TOUCH) { onHover(id); return }
+        if (!isExtra(id)) onSelect(id)
+      }}>
       {children}
     </group>
   )
@@ -271,6 +283,19 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
     const t = setInterval(() => setStep((s) => (s + 1) % ORDER.length), STEP_MS)
     return () => clearInterval(t)
   }, [hoverId])
+
+  // Điện thoại: báo cho thanh dưới đáy biết đang chọn vật nào
+  useEffect(() => {
+    if (TOUCH) window.dispatchEvent(new CustomEvent('diorama-preview', { detail: hoverId }))
+  }, [hoverId])
+
+  // Điện thoại: bấm nút "Mở" trên thanh dưới đáy thì mở popup
+  useEffect(() => {
+    const open = (e: Event) => onSelect((e as CustomEvent<ObjectId>).detail)
+    window.addEventListener('diorama-open', open)
+    return () => window.removeEventListener('diorama-open', open)
+  }, [onSelect])
+
   // Khi đang hover một vật thì tạm dừng vòng chạy
   const lit = (id: HoverId) => (hoverId ? hoverId === id : ORDER[step] === id)
   const hoverTimer = useRef<number>()
@@ -304,6 +329,9 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
       { text: info.desc, ...HOVER_TEXT.desc },
     ]
     : TEXT.walls.left
+  const backItems = TOUCH
+    ? [{ ...TEXT.walls.back[0], text: 'Chạm vào một vật để xem, rồi bấm Mở ở bên dưới.' }]
+    : TEXT.walls.back
   const backImage = hoverId ? (isExtra(hoverId) ? HOVER_EXTRA[hoverId].image : HOVER_IMAGES[hoverId]) : undefined
   return (
     <>
@@ -312,7 +340,10 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
       <hemisphereLight args={[LIGHTS.hemisphere.sky, LIGHTS.hemisphere.ground, LIGHTS.hemisphere.intensity]} />
       <directionalLight position={LIGHTS.directional.position} intensity={LIGHTS.directional.intensity} color={LIGHTS.directional.color} />
       <group scale={V} position={[0, V / 2, 0]}>
-        <Voxels items={ground} />
+        {/* chạm vào nền đất để bỏ chọn (điện thoại) */}
+        <group onClick={() => { if (TOUCH) { setHoverId(null); onHover(null) } }}>
+          <Voxels items={ground} />
+        </group>
         <TinyFlowers items={flowers} />
         {/* Bếp lửa */}
         <group position={[0, FIRE.offsetY + 0.5 * FIRE.scale, 0]} scale={FIRE.scale}>
@@ -370,14 +401,14 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
         )}
       </group>
       <Wall pos={L.wallBack.position} rotY={L.wallBack.rotationY}>
-        {backImage ? <WallImage url={backImage} /> : <WallTexts items={TEXT.walls.back} />}
+        {backImage ? <WallImage url={backImage} /> : <WallTexts items={backItems} />}
       </Wall>
       <Wall pos={L.wallLeft.position} rotY={L.wallLeft.rotationY}>
         <WallTexts items={leftItems} />
       </Wall>
       <FitCamera />
 
-      <OrbitControls target={O.target} enablePan={false} enableZoom={false}
+      <OrbitControls ref={controls} target={O.target} enablePan={false} enableZoom={false}
         enableDamping dampingFactor={0.06} rotateSpeed={0.5}
         minPolarAngle={O.minPolarAngle} maxPolarAngle={O.maxPolarAngle}
         minAzimuthAngle={O.minAzimuthAngle} maxAzimuthAngle={O.maxAzimuthAngle}

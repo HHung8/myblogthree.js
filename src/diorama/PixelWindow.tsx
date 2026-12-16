@@ -1,4 +1,3 @@
-
 import { useEffect, type ReactNode } from 'react'
 
 const GOLD = '#f2c777', NAVY = '#141832', LINE = '#2b3563'
