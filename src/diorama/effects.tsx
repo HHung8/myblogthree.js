@@ -1,10 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { EFFECTS } from './config'
 import { hash, HOT } from './voxel'
 
-/* Các hiệu ứng chuyển động: lửa, khói, than hồng, đom đóm, lá rơi, sao. Số lượng chỉnh trong config.ts */
+/* Các hiệu ứng chuyển động: lửa, khói, than hồng, đom đóm, lá rơi, sao băng. Số lượng chỉnh trong config.ts */
 
 /* ───────────── Lửa (hạt voxel), than hồng, khói ───────────── */
 export function Flame({ count = 170 }: { count?: number }) {
@@ -44,6 +43,8 @@ export function Flame({ count = 170 }: { count?: number }) {
     </group>
   )
 }
+
+// Khói
 export function Smoke({ count = 9, height = 22, origin = [0, 17, 0] }: { count?: number; height?: number; origin?: [number, number, number] }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const d = useMemo(() => new THREE.Object3D(), [])
@@ -101,39 +102,7 @@ export function Fireflies({ count = 14, minX = -22, maxX = 32, minZ = -22, maxZ 
     </instancedMesh>
   )
 }
-/* ───────────── Trời đêm: sao nhấp nháy + trăng ───────────── */
-export const CAM_R = new THREE.Vector3(0.78, 0, -0.62), CAM_U = new THREE.Vector3(-0.345, 0.829, -0.434), CAM_F = new THREE.Vector3(-0.52, -0.556, -0.65)
-// r = ngang màn hình, u = cao màn hình, k = xa camera
-export const skyPos = (r: number, u: number, k: number): [number, number, number] => {
-  const p = new THREE.Vector3(0, 2.5, 0).addScaledVector(CAM_R, r).addScaledVector(CAM_U, u).addScaledVector(CAM_F, k)
-  return [p.x, p.y, p.z]
-}
-export const starData = Array.from({ length: EFFECTS.stars.count }, (_, i) => ({
-  p: skyPos((hash(i, 1, 7) - 0.5) * 12, 0.3 + hash(i, 2, 7) * 7, 14 + hash(i, 3, 7) * 6),
-  s: 0.05 + hash(i, 4, 7) * 0.07, ph: hash(i, 5, 7) * 6.28, f: 0.6 + hash(i, 6, 7) * 1.6,
-}))
-
-export function Stars() {
-  const ref = useRef<THREE.InstancedMesh>(null!)
-  const d = useMemo(() => new THREE.Object3D(), [])
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
-    starData.forEach((s, i) => {
-      d.position.set(...s.p)
-      d.scale.setScalar(s.s * (0.65 + 0.35 * Math.sin(t * s.f + s.ph)))
-      d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
-    })
-    ref.current.instanceMatrix.needsUpdate = true
-  })
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, starData.length]} frustumCulled={false}>
-      <boxGeometry /><meshBasicMaterial color={HOT('#dff4ff', 2.5)} toneMapped={false} />
-    </instancedMesh>
-  )
-}
-
-
-
+// Tàn lửa
 export function Embers({ count = 40 }: { count?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const d = useMemo(() => new THREE.Object3D(), [])
@@ -164,7 +133,7 @@ export function Sway({ amp = 0.015, speed = 0.8, phase = 0, children }: { amp?: 
   })
   return <group ref={ref}>{children}</group>
 }
-
+// Lá rơi
 export function FallingLeaves({ count = 16, at = [-8, 0, -22] as [number, number, number], top = 52 }: { count?: number; at?: [number, number, number]; top?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const d = useMemo(() => new THREE.Object3D(), [])
@@ -187,5 +156,174 @@ export function FallingLeaves({ count = 16, at = [-8, 0, -22] as [number, number
     <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
       <boxGeometry args={[1, 0.2, 1]} /><meshBasicMaterial color="#f2a33a" />
     </instancedMesh>
+  )
+}
+
+/* ───────────── Sao băng: thi thoảng lướt dài qua bầu trời ───────────── */
+const SKY_TARGET = new THREE.Vector3(0, 2.8, 0) // trùng CAMERA.orbit.target
+export function ShootingStars({ count = 1, minGap = 6, maxGap = 14, duration = 1.2, length = 9, trail = 14, depth = 30 }: {
+  count?: number; minGap?: number; maxGap?: number; duration?: number; length?: number; trail?: number; depth?: number
+}) {
+  const ref = useRef<THREE.InstancedMesh>(null!)
+  const d = useMemo(() => new THREE.Object3D(), [])
+  const v = useMemo(() => ({
+    right: new THREE.Vector3(), up: new THREE.Vector3(), back: new THREE.Vector3(),
+    base: new THREE.Vector3(), p: new THREE.Vector3(),
+  }), [])
+  const meteors = useMemo(() => Array.from({ length: count }, () => ({
+    next: 2 + Math.random() * minGap, // lần xuất hiện đầu tiên
+    t0: -1,                           // -1 = đang nghỉ
+    sx: 0, sy: 0, dx: 1, dy: -0.2,
+  })), [count, minGap])
+
+  useFrame(({ clock, camera }) => {
+    const t = clock.elapsedTime
+    v.right.setFromMatrixColumn(camera.matrixWorld, 0)
+    v.up.setFromMatrixColumn(camera.matrixWorld, 1)
+    v.back.setFromMatrixColumn(camera.matrixWorld, 2)
+    v.base.copy(SKY_TARGET).addScaledVector(v.back, -depth) // lùi ra sau cảnh, xa camera
+
+    meteors.forEach((m, mi) => {
+      if (m.t0 < 0 && t >= m.next) { // bắt đầu một lần lướt mới
+        const dir = Math.random() < 0.5 ? -1 : 1 // lướt từ trái sang phải hoặc ngược lại
+        const a = 0.12 + Math.random() * 0.18    // độ dốc
+        m.dx = dir * Math.cos(a); m.dy = -Math.sin(a)
+        m.sx = -dir * (3 + Math.random() * 2.5)  // điểm bắt đầu (toạ độ màn hình, 0 = giữa)
+        m.sy = 3.6 + Math.random() * 1.6         // cao hơn tâm cảnh -> phần trời phía trên
+        m.t0 = t
+      }
+      let p = -1
+      if (m.t0 >= 0) {
+        p = (t - m.t0) / duration
+        if (p >= 1) { m.t0 = -1; m.next = t + minGap + Math.random() * (maxGap - minGap); p = -1 }
+      }
+      const fade = p < 0 ? 0 : Math.sin(Math.PI * p) // sáng dần rồi tắt dần
+      const hx = m.sx + m.dx * p * length, hy = m.sy + m.dy * p * length
+      for (let k = 0; k < trail; k++) {
+        const off = k * 0.3
+        v.p.copy(v.base)
+          .addScaledVector(v.right, hx - m.dx * off)
+          .addScaledVector(v.up, hy - m.dy * off)
+        d.position.copy(v.p)
+        d.quaternion.copy(camera.quaternion) // ô vuông luôn hướng thẳng vào màn hình
+        d.scale.setScalar(fade * (1 - k / trail) * 0.24)
+        d.updateMatrix(); ref.current.setMatrixAt(mi * trail + k, d.matrix)
+      }
+    })
+    ref.current.instanceMatrix.needsUpdate = true
+  })
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, count * trail]} frustumCulled={false}>
+      <boxGeometry args={[1, 1, 0.2]} />
+      <meshBasicMaterial color={HOT('#d9f0ff', 3)} toneMapped={false} />
+    </instancedMesh>
+  )
+}
+
+/* Sao lấp lánh quanh cực quang */
+function AuroraStars({ count, width, y, height, depth }: { count: number; width: number; y: number; height: number; depth: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null!)
+  const d = useMemo(() => new THREE.Object3D(), [])
+  const v = useMemo(() => ({
+    right: new THREE.Vector3(), up: new THREE.Vector3(), back: new THREE.Vector3(), base: new THREE.Vector3(),
+  }), [])
+
+  useFrame(({ clock, camera }) => {
+    const t = clock.elapsedTime
+    v.right.setFromMatrixColumn(camera.matrixWorld, 0)
+    v.up.setFromMatrixColumn(camera.matrixWorld, 1)
+    v.back.setFromMatrixColumn(camera.matrixWorld, 2)
+    v.base.copy(SKY_TARGET).addScaledVector(v.back, -(depth + 1)) // nằm sau cực quang
+
+    for (let i = 0; i < count; i++) {
+      const x = (hash(i, 31, 7) - 0.5) * width * 1.15
+      const sy = y - 0.3 + hash(i, 32, 7) * (height + 1.5)
+      d.position.copy(v.base).addScaledVector(v.right, x).addScaledVector(v.up, sy)
+      d.quaternion.copy(camera.quaternion)
+      const twinkle = 0.5 + 0.5 * Math.sin(t * (0.8 + hash(i, 33, 7) * 2) + hash(i, 34, 7) * 6.28)
+      const size = 0.025 + hash(i, 35, 7) * 0.035
+      d.scale.setScalar(size * (0.4 + 0.6 * twinkle))
+      d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
+    }
+    ref.current.instanceMatrix.needsUpdate = true
+  })
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
+      <boxGeometry args={[1, 1, 0.2]} />
+      <meshBasicMaterial color={HOT('#e8f4ff', 2)} toneMapped={false} />
+    </instancedMesh>
+  )
+}
+
+// Cực quang
+// màu từ chân rèm lên đỉnh: xanh lục -> xanh ngọc -> tím
+const AURORA_LOW = new THREE.Color('#4dff9a')
+const AURORA_MID = new THREE.Color('#29d3c8')
+const AURORA_TOP = new THREE.Color('#8a4dff')
+export function Aurora({ bands = 3, columns = 70, rows = 14, width = 12, y = 2.8, height = 2.2, depth = 32, intensity = 0.55 }: {
+  bands?: number; columns?: number; rows?: number; width?: number; y?: number; height?: number; depth?: number; intensity?: number
+}) {
+  const ref = useRef<THREE.InstancedMesh>(null!)
+  const d = useMemo(() => new THREE.Object3D(), [])
+  const c = useMemo(() => new THREE.Color(), [])
+  const v = useMemo(() => ({
+    right: new THREE.Vector3(), up: new THREE.Vector3(), back: new THREE.Vector3(), base: new THREE.Vector3(),
+  }), [])
+
+  useFrame(({ clock, camera }) => {
+    const t = clock.elapsedTime
+    v.right.setFromMatrixColumn(camera.matrixWorld, 0)
+    v.up.setFromMatrixColumn(camera.matrixWorld, 1)
+    v.back.setFromMatrixColumn(camera.matrixWorld, 2)
+    v.base.copy(SKY_TARGET).addScaledVector(v.back, -depth)
+
+    const cw = width / columns
+    let n = 0
+    for (let b = 0; b < bands; b++) {
+      for (let i = 0; i < columns; i++) {
+        const u = i / (columns - 1)
+        const x = (u - 0.5) * width
+        // chân rèm uốn lượn chậm
+        const foot = y + b * 0.45
+          + Math.sin(u * 7 + t * 0.25 + b * 2) * 0.35
+          + Math.sin(u * 17 - t * 0.4 + b) * 0.12
+        // chiều cao từng cột và các vệt sáng chạy dọc rèm
+        const h = height * (0.55 + 0.45 * Math.sin(u * 11 + t * 0.5 + b * 4 + hash(i, b, 21)))
+        const ray = 0.55 + 0.45 * Math.sin(u * 38 - t * 1.1 + b * 3 + hash(i, b, 22) * 2)
+        const edge = Math.sin(Math.PI * u) // mờ dần ở hai đầu
+        const cell = h / rows
+
+        for (let k = 0; k < rows; k++) {
+          const q = k / (rows - 1)
+          d.position.copy(v.base)
+            .addScaledVector(v.right, x)
+            .addScaledVector(v.up, foot + k * cell)
+          d.quaternion.copy(camera.quaternion)
+          d.scale.set(cw * 0.92, Math.max(cell, 0.01) * 0.92, 0.05)
+          d.updateMatrix(); ref.current.setMatrixAt(n, d.matrix)
+
+          if (q < 0.45) c.lerpColors(AURORA_LOW, AURORA_MID, q / 0.45)
+          else c.lerpColors(AURORA_MID, AURORA_TOP, (q - 0.45) / 0.55)
+          // cộng màu (additive): màu càng tối thì càng trong suốt
+          const fade = Math.min(1, q * 6 + 0.25) * Math.pow(1 - q, 1.4)
+          ref.current.setColorAt(n, c.multiplyScalar(intensity * fade * ray * edge * (1 - b * 0.22)))
+          n++
+        }
+      }
+    }
+    ref.current.instanceMatrix.needsUpdate = true
+    ref.current.instanceColor!.needsUpdate = true
+  })
+
+  return (
+    <>
+      <AuroraStars count={45} width={width} y={y} height={height} depth={depth} />
+      <instancedMesh ref={ref} args={[undefined, undefined, bands * columns * rows]} frustumCulled={false}>
+        <boxGeometry />
+        <meshBasicMaterial transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false} />
+      </instancedMesh>
+    </>
   )
 }

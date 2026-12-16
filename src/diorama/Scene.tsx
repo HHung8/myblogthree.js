@@ -4,7 +4,7 @@ import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { ABOUT_ME, CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
-import { Embers, FallingLeaves, Fireflies, Flame, Smoke, Stars } from './effects'
+import { Embers, FallingLeaves, Fireflies, Flame, Smoke, ShootingStars, Aurora } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
 import { easel } from './models/easel'
@@ -22,7 +22,6 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 /* ───────────── Khung kính xanh (hai tấm tường phía sau) ───────────── */
 const { length: WALL_LEN, height: WALL_H } = THEME.wall
-
 function Wall({ rotY, pos, w = WALL_LEN, children }: { rotY: number; pos: [number, number, number]; w?: number; children: React.ReactNode }) {
   const grid = useMemo(() => {
     const pts: THREE.Vector3[] = []
@@ -374,7 +373,6 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
   return (
     <>
       <color attach="background" args={[THEME.sceneBackground]} />
-      <Stars />
       <hemisphereLight args={[LIGHTS.hemisphere.sky, LIGHTS.hemisphere.ground, LIGHTS.hemisphere.intensity]} />
       <directionalLight position={LIGHTS.directional.position} intensity={LIGHTS.directional.intensity} color={LIGHTS.directional.color} />
       <group scale={V} position={[0, V / 2, 0]}>
@@ -438,6 +436,9 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
           </>
         )}
       </group>
+      <Aurora />
+      <ShootingStars count={2} minGap={8} maxGap={20} duration={1.5} length={10} />
+
       <Wall pos={L.wallBack.position} rotY={L.wallBack.rotationY}>
         {backImage ? <WallImage url={backImage} /> : <WallTexts items={backItems} />}
       </Wall>
