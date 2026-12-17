@@ -13,6 +13,7 @@ export default function About() {
     youtube: () => window.open(YOUTUBE_URL, '_blank', 'noopener'),
     lingo: () => window.open(LINGO_URL, '_blank', 'noopener'),
     painting: () => navigate('/painting'),
+    coffee: () => { },
   }), [navigate])
 
   return (
