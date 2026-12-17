@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ABOUT_ME, INFO } from './config'
+import { INFO } from './config'
 import type { ObjectId } from './types'
 
 export const TOUCH = window.matchMedia('(hover: none)').matches
-console.log(`check touchi123`, TOUCH);
 
 const GOLD = '#f2c777', NAVY = '#141832', LINE = '#2b3563'
 
 /** Thanh dưới đáy màn hình cho điện thoại. Nói chuyện với Scene qua sự kiện của window */
 function Footer() {
-  const [id, setId] = useState<ObjectId | 'coffee' | null>(null)
+  const [id, setId] = useState<ObjectId | null>(null)
 
   useEffect(() => {
     const onPreview = (e: Event) => setId((e as CustomEvent).detail)
@@ -19,7 +18,8 @@ function Footer() {
   }, [])
 
   if (!id) return null
-  const info = id === 'coffee' ? ABOUT_ME : INFO[id]
+  const info = INFO[id]
+  if (!info) return null
 
   return (
     <div style={{
@@ -36,12 +36,10 @@ function Footer() {
           WebkitLineClamp: 2, WebkitBoxOrient: 'vertical',
         }}>{info.desc}</div>
       </div>
-      {id !== 'coffee' && (
-        <button onClick={() => window.dispatchEvent(new CustomEvent('diorama-open', { detail: id }))} style={{
-          padding: '12px 20px', border: 'none', background: GOLD, color: NAVY,
-          fontSize: 16, fontWeight: 700, cursor: 'pointer',
-        }}>Open</button>
-      )}
+      <button onClick={() => window.dispatchEvent(new CustomEvent('diorama-open', { detail: id }))} style={{
+        padding: '12px 20px', border: 'none', background: GOLD, color: NAVY,
+        fontSize: 16, fontWeight: 700, cursor: 'pointer',
+      }}>Open</button>
     </div>
   )
 }
