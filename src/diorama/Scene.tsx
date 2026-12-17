@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { ABOUT_ME, CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
+import { CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
 import { Embers, FallingLeaves, Fireflies, Flame, Smoke, ShootingStars, Aurora } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
@@ -49,6 +49,35 @@ function WallTexts({ items }: { items: { text: string; top: number; size: number
           fontSize={t.size} maxWidth={WALL_LEN - 0.5} color={THEME.accent} lineHeight={t.lineHeight}>
           {t.text}
         </Text>
+      ))}
+    </>
+  )
+}
+
+/* ───────────── Ảnh khi hover trên tường ───────────── */
+
+/** Viền xanh phát sáng quanh ảnh: nhiều lớp từ ngoài vào trong */
+function GlowFrame({ w, h }: { w: number; h: number }) {
+  const { color, glow, opacity } = HOVER_IMAGE.border
+  const pts = useMemo<[number, number, number][]>(() => [
+    [-w / 2, -h / 2, 0.001], [w / 2, -h / 2, 0.001],
+    [w / 2, h / 2, 0.001], [-w / 2, h / 2, 0.001], [-w / 2, -h / 2, 0.001],
+  ], [w, h])
+  const bright = useMemo(() => new THREE.Color(color).multiplyScalar(glow), [color, glow])
+  const core = useMemo(() => new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.5).multiplyScalar(glow), [color, glow])
+
+  // lineWidth tính bằng pixel; lớp ngoài rộng và mờ, lớp trong mảnh và đậm
+  const layers = [
+    { width: 18, op: 0.06, c: bright },
+    { width: 11, op: 0.12, c: bright },
+    { width: 6, op: 0.3, c: bright },
+    { width: 3, op: 1, c: core },
+  ]
+  return (
+    <>
+      {layers.map((l, i) => (
+        <Line key={i} points={pts} color={l.c} lineWidth={l.width}
+          transparent opacity={l.op * opacity} toneMapped={false} depthWrite={false} />
       ))}
     </>
   )
@@ -107,8 +136,10 @@ function WallImage({ url }: { url: string }) {
 
   const w = HOVER_IMAGE.width
   const h = HOVER_IMAGE.height
+  const gap = 0.7 // khoảng cách từ mép trên ảnh đến mép trên tường
   return (
-    <group position={[0, WALL_H / 2, -0.05]}>
+    <group position={[0, WALL_H - gap - h / 2, -0.05]}>
+      {HOVER_IMAGE.border.enabled && <GlowFrame w={w} h={h} />}
       <mesh renderOrder={-1}>
         <planeGeometry args={[w, h]} />
         <meshBasicMaterial map={tex} toneMapped={false} transparent opacity={HOVER_IMAGE.opacity} depthWrite={false} />
@@ -126,9 +157,9 @@ function FitCamera() {
   return null
 }
 
-/* ───────────── Viền trắng bao ngoài đồ vật (stencil) ─────────────
+/* ───────────── Viền sáng bao ngoài đồ vật (stencil) ─────────────
  * Cần bật stencil: Canvas gl={{ stencil: true }} và <EffectComposer stencilBuffer depthBuffer>.
- * Cách làm: mặt nạ ghi stencil = 1 ở nơi vật hiện ra; sau đó vẽ nhiều bản sao trắng,
+ * Cách làm: mặt nạ ghi stencil = 1 ở nơi vật hiện ra; sau đó vẽ nhiều bản sao màu sáng,
  * mỗi bản lệch vài pixel theo một hướng, chỉ vẽ ngoài vùng mặt nạ → ra viền bao ngoài.
  */
 const GLOW_COLOR = '#ffd27a' // màu ánh sáng
@@ -179,14 +210,7 @@ function makeOutline() {
 }
 
 /* ───────────── Vật hover được ───────────── */
-type ExtraId = 'coffee'
-type HoverId = ObjectId | ExtraId
-
-/* Nội dung khi hover hình người (chỉnh trong config) */
-const HOVER_EXTRA: Record<ExtraId, { title: string; desc: string; image?: string }> = {
-  coffee: ABOUT_ME,
-}
-const isExtra = (id: HoverId): id is ExtraId => id === 'coffee'
+type HoverId = ObjectId
 
 /* Bọc một đồ vật.
  * Máy tính: di chuột thì hiện viền, bấm thì mở popup.
@@ -208,7 +232,7 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
   useEffect(() => { if (highlight) setMounted(true) }, [highlight])
   useEffect(() => () => { glow.mask.dispose(); glow.hulls.forEach((m) => m.dispose()) }, [glow])
 
-  // Hiện viền: nhân bản mỗi mesh thành mặt nạ + các vỏ trắng, gỡ đi khi hết hover/highlight
+  // Hiện viền: nhân bản mỗi mesh thành mặt nạ + các vỏ sáng, gỡ đi khi hết hover/highlight
   useEffect(() => {
     if (!mounted) return
     const { mask, hulls } = glow
@@ -267,7 +291,7 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
       onPointerOver={(e) => {
         e.stopPropagation()
         if (TOUCH) return
-        dom.style.cursor = isExtra(id) ? 'default' : 'pointer'
+        dom.style.cursor = 'pointer'
         onHover(id)
       }}
       onPointerOut={() => {
@@ -278,7 +302,7 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
       onClick={(e) => {
         e.stopPropagation()
         if (TOUCH) { onHover(id); return }
-        if (!isExtra(id)) onSelect(id)
+        onSelect(id)
       }}>
       {children}
     </group>
@@ -359,17 +383,17 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
     c.setAzimuthalAngle?.(THREE.MathUtils.damp(a, target, 1.5, dt))
     c.update()
   })
-  const info = hoverId ? (isExtra(hoverId) ? HOVER_EXTRA[hoverId] : INFO[hoverId]) : undefined
+  const info = hoverId ? INFO[hoverId] : undefined
   const leftItems = info
     ? [
       { text: info.title, ...HOVER_TEXT.title },
-      { text: info.desc, ...HOVER_TEXT.desc },
+      { text: info.wall, ...HOVER_TEXT.desc },
     ]
     : TEXT.walls.left
   const backItems = TOUCH
     ? [{ ...TEXT.walls.back[0], text: 'Tap an object to preview it, then press Open below.' }]
     : TEXT.walls.back
-  const backImage = hoverId ? (isExtra(hoverId) ? HOVER_EXTRA[hoverId].image : HOVER_IMAGES[hoverId]) : undefined
+  const backImage = hoverId ? HOVER_IMAGES[hoverId] : undefined
   return (
     <>
       <color attach="background" args={[THEME.sceneBackground]} />
@@ -396,7 +420,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
             <pointLight position={[0, 4, 3]} color="#ffb060" intensity={1.0} decay={2} />
           </Place>
         )}
-        {/* Người uống cà phê bên đống lửa */}
+        {/* Người uống cà phê bên đống lửa → About Me */}
         {L.coffee.visible && (
           <Interactive id="coffee" highlight={lit('coffee')}
             position={L.coffee.position} rotation={L.coffee.rotation} scale={L.coffee.scale} {...interactive}>
@@ -414,13 +438,14 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
             <Voxels items={easel} />
           </Interactive>
         )}
-        {/* gốc cây tròn + laptop → blog */}
-        <Interactive id="blog" highlight={lit('blog')} {...L.blog} {...interactive}>
+        {/* gốc cây tròn + laptop → Lingo */}
+        <Interactive id="lingo" highlight={lit('lingo')} {...L.blog} {...interactive}>
           <Voxels items={stump} />
           <group position={[0, 6, 0.5]}><Laptop /></group>
         </Interactive>
-        {/* cặp sách → Lingo */}
-        <Interactive id="lingo" highlight={lit('lingo')} {...L.lingo} {...interactive}>
+
+        {/* cặp sách → Blog */}
+        <Interactive id="blog" highlight={lit('blog')} {...L.lingo} {...interactive}>
           <Voxels items={backpack} />
         </Interactive>
         {/* máy ảnh trên chân máy → YouTube */}

@@ -53,36 +53,49 @@ export const TEXT = {
   font: '/fonts/VT323-Regular.ttf',
   walls: {
     back: [
-      { text: 'Hover over an object to see where it leads. Click to explore.', top: 0.2, size: 0.28, lineHeight: 1.2 },
+      { text: 'Hover over an object to see where it leads. Click to explore.', top: 0.2, size: 0.38, lineHeight: 1.2 }, // 0.28 → 0.38
     ],
     left: [
-      { text: "Welcome to\nmy little world!", top: 0.2, size: 0.52, lineHeight: 1.05 },
-      { text: "I'm Hung. Pull up a seat by the fire\nand take a look around.", top: 1.5, size: 0.28, lineHeight: 1.2 },
+      { text: "Welcome to\nmy little world!", top: 0.2, size: 0.7, lineHeight: 1.05 },      // 0.52 → 0.7
+      { text: "I'm Hung. Pull up a seat by the fire\nand take a look around.", top: 2.0, size: 0.4, lineHeight: 1.2 }, // 0.28 → 0.4
     ],
   },
 }
 
 /** Popup khi bấm vào đồ vật (id khớp với `links` trong pages/About.tsx) */
-export const INFO: Record<ObjectId, { title: string; desc: string; cta: string }> = {
+/** Popup khi bấm vào đồ vật (id khớp với `links` trong pages/About.tsx)
+ *  wall = vài ý chính hiện trên tường xanh khi hover
+ *  desc = nội dung đầy đủ trong popup khi bấm */
+export const INFO: Record<ObjectId, { title: string; wall: string; desc: string; cta: string }> = {
   blog: {
     title: 'Dev Journal',
+    wall: 'Building Lingo,\none commit at a time.',
     desc: 'The story of building Lingo,\none commit at a time.\n\nTech notes, lessons learned,\nbugs that kept me up at night\nand experiments I am still trying.',
     cta: 'Read the blog',
   },
   youtube: {
     title: 'Travel Videos',
+    wall: 'New places, local food\nand life on the road.',
     desc: 'Come along on my journeys.\n\nNew places, local food,\nsmall everyday moments\nand everything that happens\non the road in between.',
     cta: 'Watch on YouTube',
   },
   lingo: {
     title: 'Lingo',
+    wall: 'A language-learning app\nI am building myself.',
     desc: 'A language-learning app\nI am building myself.\n\nLearn new words, review them\nand keep your streak going.\nA little practice every day\ngoes a long way.',
     cta: 'Try Lingo',
   },
   painting: {
     title: 'Photo Gallery',
+    wall: 'Moments I caught\non my travels.',
     desc: 'Moments I caught on my travels.\n\nQuiet streets, wide skies\nand faces I met along the way.\nEvery frame has a story.',
     cta: 'View photos',
+  },
+  coffee: {
+    title: 'About Me',
+    wall: 'Self-taught developer.\nLanguage learner.\nTravel lover.',
+    desc: "Hi, I'm Hung.\n\nI taught myself programming,\nlearn languages for fun\nand love to travel.\n\nThis little world is where\nall of it comes together.",
+    cta: 'Close',
   },
 }
 /* ─────────────────────────── 3. LAYOUT ─────────────────────────── */
@@ -118,6 +131,7 @@ export const HOVER_IMAGES: Record<ObjectId, string | undefined> = {
   lingo: lingoImg,
   youtube: youtubeImg,
   painting: paintingImg,
+  coffee: aboutMeImg,
 }
 
 /** Nội dung hiện lên tường khi hover vào hình người */
@@ -128,17 +142,25 @@ export const ABOUT_ME = {
 }
 
 export const HOVER_IMAGE = {
-  opacity: 1,    // độ đậm của ảnh
+  opacity: 1,       // độ đậm của ảnh
   resolution: 90,   // thấp hơn = nhòe hơn
   saturation: 1.5,  // màu rực hơn
-  width: 4,       // chiều rộng khung ảnh (tường dài 5.35)
-  height: 3,      // chiều cao khung ảnh (tường cao 6.2)
+  width: 4,         // chiều rộng khung ảnh (tường dài 5.35)
+  height: 3,        // chiều cao khung ảnh (tường cao 6.2)
+  y: 4.2,           // độ cao tâm ảnh so với chân tường (tường cao 6.2)
+  border: {
+    enabled: true,
+    color: '#4fb8dc', // màu xanh của viền
+    glow: 3,          // độ chói: > 1 để bloom toả sáng, càng lớn càng sáng
+    opacity: 1,
+  },
 }
 
 export const HOVER_TEXT = {
-  title: { top: 0.2, size: 0.55, lineHeight: 1.15 },
-  desc: { top: 1.15, size: 0.24, lineHeight: 1.4 },
+  title: { top: 0.2, size: 0.8, lineHeight: 1.1 },
+  desc: { top: 1.4, size: 0.36, lineHeight: 1.4 },
 }
+
 /* ─────────────────────────── 4. CAMERA ─────────────────────────── */
 export const CAMERA = {
   position: [8.8, 12, 11] as Vec3,
