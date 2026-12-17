@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
+import { AURORA, CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
 import { Embers, FallingLeaves, Fireflies, Flame, Smoke, ShootingStars, Aurora } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
@@ -461,7 +461,8 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
           </>
         )}
       </group>
-      <Aurora />
+  
+      <Aurora y={TOUCH ? AURORA.y.touch : AURORA.y.desktop} />
       <ShootingStars count={2} minGap={8} maxGap={20} duration={1.5} length={10} />
 
       <Wall pos={L.wallBack.position} rotY={L.wallBack.rotationY}>

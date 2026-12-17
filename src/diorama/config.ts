@@ -127,8 +127,8 @@ export const LAYOUT = {
 export const PHOTO_URL: string | undefined = undefined
 
 export const HOVER_IMAGES: Record<ObjectId, string | undefined> = {
-  blog: coderImg,
-  lingo: lingoImg,
+  blog: lingoImg,
+  lingo: coderImg,
   youtube: youtubeImg,
   painting: paintingImg,
   coffee: aboutMeImg,
@@ -221,3 +221,9 @@ export const TERRAIN = {
   flowerDensity: 0.12, // 0 → không hoa, càng lớn càng nhiều (mỗi ô tối đa 2 bông)
   flowerColors: ['#e0102b', '#ff5a00', '#ffb000', '#e8007f', '#7b1fd6', '#1f5bff', '#ff2e8a', '#00a86b', '#ffffff'],
 }
+
+// Độ cao cực quang
+export const AURORA = {
+  y: { desktop: 2.8, touch: 4.5 }, // độ cao chân cực quang; số càng lớn càng cao (mặc định cũ là 2.8)
+}
+
