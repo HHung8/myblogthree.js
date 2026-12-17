@@ -14,7 +14,10 @@ export default function InfoPopup({ id, onClose, onOpen }: { id: ObjectId; onClo
   const info = INFO[id]
   return (
     <PixelWindow path={`~/${id}`} title={info.title} onClose={onClose}>
-      <p style={{ margin: '0 0 24px', lineHeight: 1.6, fontFamily: 'system-ui, sans-serif' }}>{info.desc}</p>
+      <p style={{
+        margin: '0 0 24px', lineHeight: 1.6, fontFamily: 'system-ui, sans-serif',
+        whiteSpace: 'pre-line',
+      }}>{info.desc}</p>
 
       {id === 'youtube' && (
         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', marginBottom: 24 }}>

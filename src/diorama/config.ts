@@ -22,6 +22,7 @@ import coderImg from '../assets/code.webp'
 import youtubeImg from '../assets/youtube.webp'
 import lingoImg from '../assets/lingo.webp'
 import aboutMeImg from '../assets/aboutme.webp'
+import { CONTENT } from './content'
 
 /* ─────────────────────────── 1. THEME ─────────────────────────── */
 export const THEME = {
@@ -66,38 +67,8 @@ export const TEXT = {
 /** Popup khi bấm vào đồ vật (id khớp với `links` trong pages/About.tsx)
  *  wall = vài ý chính hiện trên tường xanh khi hover
  *  desc = nội dung đầy đủ trong popup khi bấm */
-export const INFO: Record<ObjectId, { title: string; wall: string; desc: string; cta: string }> = {
-  blog: {
-    title: 'Dev Journal',
-    wall: 'Building Lingo,\none commit at a time.',
-    desc: 'The story of building Lingo,\none commit at a time.\n\nTech notes, lessons learned,\nbugs that kept me up at night\nand experiments I am still trying.',
-    cta: 'Read the blog',
-  },
-  youtube: {
-    title: 'Travel Videos',
-    wall: 'New places, local food\nand life on the road.',
-    desc: 'Come along on my journeys.\n\nNew places, local food,\nsmall everyday moments\nand everything that happens\non the road in between.',
-    cta: 'Watch on YouTube',
-  },
-  lingo: {
-    title: 'Lingo',
-    wall: 'A language-learning app\nI am building myself.',
-    desc: 'A language-learning app\nI am building myself.\n\nLearn new words, review them\nand keep your streak going.\nA little practice every day\ngoes a long way.',
-    cta: 'Try Lingo',
-  },
-  painting: {
-    title: 'Photo Gallery',
-    wall: 'Moments I caught\non my travels.',
-    desc: 'Moments I caught on my travels.\n\nQuiet streets, wide skies\nand faces I met along the way.\nEvery frame has a story.',
-    cta: 'View photos',
-  },
-  coffee: {
-    title: 'About Me',
-    wall: 'Self-taught developer.\nLanguage learner.\nTravel lover.',
-    desc: "Hi, I'm Hung.\n\nI taught myself programming,\nlearn languages for fun\nand love to travel.\n\nThis little world is where\nall of it comes together.",
-    cta: 'Close',
-  },
-}
+export type InfoEntry = { title: string; wall: string; desc: string; cta: string }
+export const INFO: Record<ObjectId, InfoEntry> = CONTENT
 /* ─────────────────────────── 3. LAYOUT ─────────────────────────── */
 export type Placement = { position: Vec3; rotation?: Vec3; scale?: number }
 
