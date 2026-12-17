@@ -11,7 +11,7 @@ const PHOTOS = Object.values(
 export default function Gallery({ onClose }: { onClose: () => void }) {
   const [big, setBig] = useState<string | null>(null)
   return (
-    <PixelWindow path="~/photos" title="Ảnh của mình" onClose={onClose} onEsc={big ? () => setBig(null) : onClose}>
+    <PixelWindow path="~/photos" title="My photos" onClose={onClose} onEsc={big ? () => setBig(null) : onClose}>
       {PHOTOS.length === 0 && <p>Chưa có ảnh. Hãy thêm ảnh vào src/assets/photos/</p>}
       {big ? (
         <img src={big} alt="" onClick={() => setBig(null)}
