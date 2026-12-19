@@ -45,24 +45,36 @@ export function Flame({ count = 170 }: { count?: number }) {
 }
 
 // Khói
-export function Smoke({ count = 9, height = 22, origin = [0, 17, 0] }: { count?: number; height?: number; origin?: [number, number, number] }) {
+const SMOKE_DARK = new THREE.Color('#717171')
+const SMOKE_LIGHT = new THREE.Color('#636467')
+const SMOKE_SPEED = 0.14 // tốc độ bay lên: tăng = nhanh hơn
+export function Smoke({ count = 28, height = 64, origin = [0, 17, 0] }: { count?: number; height?: number; origin?: [number, number, number] }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const d = useMemo(() => new THREE.Object3D(), [])
+  const c = useMemo(() => new THREE.Color(), [])
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     for (let i = 0; i < count; i++) {
-      const p = (t * 0.09 + i / count) % 1
-      d.position.set(origin[0] + Math.sin(t * 0.7 + i * 2.1) * 1.3 * p + p * 2, origin[1] + p * height, origin[2] + Math.cos(t * 0.5 + i * 1.7) * 1.3 * p)
-      d.scale.setScalar((0.8 + p * 1.2) * Math.min(1, (1 - p) * 4))
-      d.rotation.set(p * 3, p * 4, 0)
+      const u = t * SMOKE_SPEED + i / count // các cục cách đều nhau theo thời gian nên khói chảy liền mạch
+      const p = u % 1
+      const rnd = hash(i, Math.floor(u), 7) // mỗi lượt bay lên lệch một chút, không lặp y hệt
+      d.position.set(
+        origin[0] + (rnd - 0.5) * 2.5 + Math.sin(t * 0.9 + i * 2.1) * 2 * p + p * 3.5,
+        origin[1] + p * height,
+        origin[2] + (hash(i, Math.floor(u), 8) - 0.5) * 2.5 + Math.cos(t * 0.6 + i * 1.7) * 2 * p,
+      )
+      // to dần khi lên cao; nhỏ lại ở hai đầu để xuất hiện và tan đi mượt, không bị bật ra đột ngột
+      d.scale.setScalar((1.6 + p * 2.2) * (0.85 + rnd * 0.3) * Math.min(1, p * 8) * Math.min(1, (1 - p) * 3))
       d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
+      ref.current.setColorAt(i, c.copy(SMOKE_DARK).lerp(SMOKE_LIGHT, p * p * p))
     }
     ref.current.instanceMatrix.needsUpdate = true
+    ref.current.instanceColor!.needsUpdate = true
   })
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
-      <boxGeometry />
-      <meshBasicMaterial color="#9aa0b0" transparent opacity={0.55} depthWrite={false} />
+      <sphereGeometry args={[1, 14, 10]} />
+      <meshBasicMaterial color="#ffffff" transparent opacity={0.9} depthWrite={false} />
     </instancedMesh>
   )
 }

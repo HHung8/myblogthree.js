@@ -23,6 +23,7 @@ import youtubeImg from '../assets/youtube.webp'
 import lingoImg from '../assets/lingo.webp'
 import aboutMeImg from '../assets/aboutme.webp'
 import { CONTENT } from './content'
+import { FLAME_SCALE } from './models/terrain';
 
 /* ─────────────────────────── 1. THEME ─────────────────────────── */
 export const THEME = {
@@ -75,6 +76,7 @@ export type Placement = { position: Vec3; rotation?: Vec3; scale?: number }
 export const FIRE = {
   scale: 0.45, // tỉ lệ thu nhỏ cả bếp lửa
   offsetY: -0.9,
+  flameScale: 0.6
 }
 
 export const LAYOUT = {
@@ -168,7 +170,7 @@ export const POSTFX = {
 /* ─────────────────────────── 7. EFFECTS ─────────────────────────── */
 export const EFFECTS = {
   flame: { count: 170 },
-  smoke: { count: 9, height: 30, origin: [0, 28, 0] as Vec3 },
+  smoke: { count: 28, height: 50, origin: [0, 17, 0] as Vec3 },
   embers: { count: 40 },
   fireflies: { count: 14, minX: -22, maxX: 32, minZ: -22, maxZ: 32 },
   fallingLeaves: { enabled: true, count: 16, top: 52 }, // rơi quanh cây phong

@@ -12,7 +12,7 @@ import { Lamp } from './models/lamp'
 import { Laptop } from './models/laptop'
 import { stump } from './models/stump'
 import { tent } from './models/tent'
-import { ground, flowers, pit } from './models/terrain'
+import { ground, flowers, pit, FLAME_SCALE } from './models/terrain'
 import { maple } from './models/trees'
 import type { ObjectId } from './types'
 import { Glow, TinyFlowers, V, Voxels } from './voxel'
@@ -408,8 +408,10 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
         {/* Bếp lửa */}
         <group position={[0, FIRE.offsetY + 0.5 * FIRE.scale, 0]} scale={FIRE.scale}>
           <Voxels items={pit} />
-          <Flame count={FX.flame.count} />
-          <Embers count={FX.embers.count} />
+          <group scale={FIRE.flameScale}>
+            <Flame count={FX.flame.count} />
+            <Embers count={FX.embers.count} />
+          </group>
           <Smoke count={FX.smoke.count} origin={FX.smoke.origin} height={FX.smoke.height} />
         </group>
         {/* Lều */}
@@ -461,7 +463,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
           </>
         )}
       </group>
-  
+
       <Aurora y={TOUCH ? AURORA.y.touch : AURORA.y.desktop} />
       <ShootingStars count={2} minGap={8} maxGap={20} duration={1.5} length={10} />
 
