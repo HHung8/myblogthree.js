@@ -13,9 +13,9 @@
 
 export const CONTENT = {
   blog: {
-    title: 'Dev Journal',
-    wall: `Building Lingo, one commit at a time.`,
-    desc: `The story of building Lingo, one commit at a time. Tech notes, lessons learned, bugs that kept me up at night and experiments I am still trying.`,
+    title: 'Blog',
+    wall: `A place where I share my writing.`,
+    desc: `Where I share my blog posts: reflections, things I have read, and stories I wanted to write down.`,
     cta: 'Read the blog',
   },
 
