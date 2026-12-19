@@ -161,8 +161,14 @@ export function FallingLeaves({ count = 16, at = [-8, 0, -22] as [number, number
 
 /* ───────────── Sao băng: thi thoảng lướt dài qua bầu trời ───────────── */
 const SKY_TARGET = new THREE.Vector3(0, 2.8, 0) // trùng CAMERA.orbit.target
-export function ShootingStars({ count = 1, minGap = 6, maxGap = 14, duration = 1.2, length = 9, trail = 14, depth = 30 }: {
-  count?: number; minGap?: number; maxGap?: number; duration?: number; length?: number; trail?: number; depth?: number
+export function ShootingStars({
+  count = 1, minGap = 6, maxGap = 14,
+  duration = 0.55, // trước đây 1.2, nhanh gấp ~2 lần
+  length = 9, trail = 30, depth = 30,
+  size = 0.06,     // trước đây 0.12
+}: {
+  count?: number; minGap?: number; maxGap?: number; duration?: number
+  length?: number; trail?: number; depth?: number; size?: number
 }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const d = useMemo(() => new THREE.Object3D(), [])
@@ -200,13 +206,13 @@ export function ShootingStars({ count = 1, minGap = 6, maxGap = 14, duration = 1
       const fade = p < 0 ? 0 : Math.sin(Math.PI * p) // sáng dần rồi tắt dần
       const hx = m.sx + m.dx * p * length, hy = m.sy + m.dy * p * length
       for (let k = 0; k < trail; k++) {
-        const off = k * 0.3
+        const off = k * size * 1.25 // khoảng cách các ô co theo kích thước sao
         v.p.copy(v.base)
           .addScaledVector(v.right, hx - m.dx * off)
           .addScaledVector(v.up, hy - m.dy * off)
         d.position.copy(v.p)
         d.quaternion.copy(camera.quaternion) // ô vuông luôn hướng thẳng vào màn hình
-        d.scale.setScalar(fade * (1 - k / trail) * 0.24)
+        d.scale.setScalar(fade * (1 - k / trail) * size)
         d.updateMatrix(); ref.current.setMatrixAt(mi * trail + k, d.matrix)
       }
     })
