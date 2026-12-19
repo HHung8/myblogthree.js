@@ -43,18 +43,19 @@ export const CONTENT = {
   coffee: {
     title: 'About Me',
     wall: `Self-taught developer. Language learner. Travel lover.`,
-    desc: `
-    Hi, I'm Hung. 👋
-    A self-taught developer, curious learner and travel enthusiast. I enjoy building things, exploring new places, learning languages and discovering different perspectives along the way.
-    This little world is a reflection of the things I love and the journey I'm on.
+    desc: `Hi, I'm Hung. 👋
 
-    ☕ Working from cozy cafés
-    📷 Canon R50 · Capturing little moments
-    👨‍💻 Building Lingo
-    🌏 Exploring the world, one place at a time
-    📚 Always learning
+A self-taught developer, curious learner and travel enthusiast. I enjoy building things, exploring new places, learning languages and discovering different perspectives along the way.
 
-    "Life is too short for petty arguments, hurtful words and blame. There is only time for love."
-  `,
+This little world is a reflection of the things I love and the journey I'm on.
+
+☕ Working from cozy cafés
+📷 Canon R50 · Capturing little moments
+👨‍💻 Building Lingo
+🌏 Exploring the world, one place at a time
+📚 Always learning
+
+"Life is too short for petty arguments, hurtful words and blame. There is only time for love."`,
+    cta: 'Close',
   },
 }
