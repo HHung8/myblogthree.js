@@ -3,9 +3,28 @@ import Gallery from './Gallery'
 import Lingo from './Lingo'
 import PixelWindow from './PixelWindow'
 import type { ObjectId } from './types'
+import moonImg from '../assets/posts/moon.png'
+import beachImg from '../assets/posts/beach.png'
 
 /* ID video YouTube (phần sau "watch?v="). Thêm video thì thêm ID vào đây */
 const VIDEOS = ['CiPuI8S6bw8', 'esMM4rP8WdA']
+
+/* Bài blog hiện khi bấm vào cặp sách. Thêm bài mới thì thêm một dòng vào đây.
+   image: link ảnh đại diện của bài (có thể bỏ trống) */
+const BLOG_POSTS: { title: string; excerpt: string; url: string; image?: string }[] = [
+  {
+    title: 'Càng hướng về ánh sáng, cái bóng càng lớn',
+    excerpt: 'Sáu câu nói gắn với Carl Jung, và những điều chúng nói về việc sống thật với chính mình.',
+    url: 'https://blogwithhung.vercel.app/blog/carjung',
+    image: moonImg,
+  },
+  {
+    title: 'Đi xa rồi, sao vẫn chưa đến nơi nào?',
+    excerpt: 'Vé, khách sạn, lịch trình đều sẵn sàng. Vậy mà về nhà vẫn thấy thiếu một điều.',
+    url: 'https://blogwithhung.vercel.app/blog/di-xa-hon-chua-chac-la-di-sau-hon',
+    image: beachImg, // ← thay bằng link ảnh thật
+  },
+]
 
 export default function InfoPopup({ id, onClose, onOpen }: { id: ObjectId; onClose: () => void; onOpen: () => void }) {
   if (id === 'painting') return <Gallery onClose={onClose} />
@@ -29,6 +48,34 @@ export default function InfoPopup({ id, onClose, onOpen }: { id: ObjectId; onClo
           ))}
         </div>
       )}
+
+      {id === 'blog' && (
+        <div style={{
+          display: 'grid', gap: 14, marginBottom: 24,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+        }}>
+          {BLOG_POSTS.map((p) => (
+            <a key={p.url} className="gal-item" href={p.url} target="_blank" rel="noreferrer"
+              style={{
+                display: 'flex', flexDirection: 'column', overflow: 'hidden',
+                aspectRatio: 'auto', height: 'auto',
+                textDecoration: 'none', color: 'inherit',
+                fontFamily: 'system-ui, sans-serif', cursor: 'pointer',
+              }}>
+              {p.image && (
+                <img src={p.image} alt={p.title} loading="lazy"
+                  style={{ display: 'block', width: '100%', height: 110, objectFit: 'cover' }} />
+              )}
+              <div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.4, color: THEME.accent }}>{p.title}</div>
+                <div style={{ marginTop: 4, fontSize: 13, lineHeight: 1.5, opacity: 0.8 }}>{p.excerpt}</div>
+                <div style={{ marginTop: 'auto', paddingTop: 8, fontSize: 13, fontWeight: 600 }}>Đọc bài →</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+
 
       <button onClick={onOpen} style={{
         padding: '10px 18px', border: 'none', background: THEME.accent, color: THEME.popup.buttonText,
