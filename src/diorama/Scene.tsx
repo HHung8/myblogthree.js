@@ -408,7 +408,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
         {/* Bếp lửa */}
         <group position={[0, FIRE.offsetY + 0.5 * FIRE.scale, 0]} scale={FIRE.scale}>
           <Voxels items={pit} />
-          <group scale={FIRE.flameScale}>
+          <group scale={FLAME_SCALE * 0.5}>
             <Flame count={FX.flame.count} />
             <Embers count={FX.embers.count} />
           </group>

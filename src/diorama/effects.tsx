@@ -6,6 +6,17 @@ import { hash, HOT } from './voxel'
 /* Các hiệu ứng chuyển động: lửa, khói, than hồng, đom đóm, lá rơi, sao băng. Số lượng chỉnh trong config.ts */
 
 /* ───────────── Lửa (hạt voxel), than hồng, khói ───────────── */
+
+const FLAME = {
+  height: 28,        // chiều cao ngọn lửa (cũ: 26)
+  width: 18,          // độ rộng chân lửa (cũ: 8)
+  particleBase: 1.3, // kích thước hạt nhỏ nhất, ở đỉnh (cũ: 1.3)
+  particleGrow: 4.2, // hạt to thêm ở chân lửa (cũ: 4.2)
+  speed: 1.5,        // tốc độ xoáy (cũ: 1.5)
+  glowScale: 2,      // quầng sáng quanh lửa (1 = như cũ)
+  light: 5,          // cường độ đèn cam (cũ: 5)
+}
+
 export function Flame({ count = 170 }: { count?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const light = useRef<THREE.PointLight>(null)
@@ -15,15 +26,15 @@ export function Flame({ count = 170 }: { count?: number }) {
     const t = clock.elapsedTime
     for (let i = 0; i < count; i++) {
       const s = hash(i, 1, 2), p = (t * (0.55 + 0.5 * s) + s * 7) % 1
-      const a = hash(i, 3, 4) * 6.28 + t * 1.5, r = (1 - p) * 8 * hash(i, 5, 6)
-      d.position.set(Math.cos(a) * r, 1 + p * 26, Math.sin(a) * r)
-      d.scale.setScalar(1.3 + (1 - p) * 4.2)
+      const a = hash(i, 3, 4) * 6.28 + t * FLAME.speed, r = (1 - p) * FLAME.width * hash(i, 5, 6)
+      d.position.set(Math.cos(a) * r, 1 + p * FLAME.height, Math.sin(a) * r)
+      d.scale.setScalar(FLAME.particleBase + (1 - p) * FLAME.particleGrow)
       d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
       ref.current.setColorAt(i, p < 0.25 ? c.set('#fff0b0').multiplyScalar(3) : p < 0.6 ? c.set('#ffb52e').multiplyScalar(3.5) : c.set('#ff6a1a').multiplyScalar(3.5))
     }
     ref.current.instanceMatrix.needsUpdate = true
     ref.current.instanceColor!.needsUpdate = true
-    if (light.current) light.current.intensity = 5 + Math.sin(t * 11) * 0.6 + Math.sin(t * 17) * 0.4
+    if (light.current) light.current.intensity = FLAME.light + Math.sin(t * 11) * 0.6 + Math.sin(t * 17) * 0.4
   })
   return (
     <group>
@@ -33,13 +44,13 @@ export function Flame({ count = 170 }: { count?: number }) {
       {([[-4, 3], [3, -4], [5, 4], [-2, -5.5], [0, 0]] as [number, number][]).map(([x, z], i) => (
         <mesh key={i} position={[x, -0.2, z]}><boxGeometry args={[4.5, 2, 4.5]} /><meshBasicMaterial color={HOT(i % 2 ? '#ff5a1a' : '#ff8a2a', 3)} toneMapped={false} /></mesh>
       ))}
-      {([[10, 0.07], [16, 0.04]] as [number, number][]).map(([r, op], i) => (   // quầng sáng quanh lửa
-        <mesh key={'g' + i} position={[0, 8, 0]}>
-          <sphereGeometry args={[r, 24, 16]} />
+      {([[10, 0.07], [16, 0.04]] as [number, number][]).map(([r, op], i) => (
+        <mesh key={'g' + i} position={[0, 8 * FLAME.glowScale, 0]}>
+          <sphereGeometry args={[r * FLAME.glowScale, 24, 16]} />
           <meshBasicMaterial color="#ff9a3d" transparent opacity={op} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
         </mesh>
       ))}
-      <pointLight ref={light} position={[0, 12, 0]} color="#ff9a3d" decay={2} />
+      <pointLight ref={light} position={[0, 12 * FLAME.glowScale, 0]} color="#ff9a3d" decay={2} />
     </group>
   )
 }
