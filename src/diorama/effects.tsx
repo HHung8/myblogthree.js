@@ -156,31 +156,7 @@ export function Sway({ amp = 0.015, speed = 0.8, phase = 0, children }: { amp?: 
   })
   return <group ref={ref}>{children}</group>
 }
-// Lá rơi
-export function FallingLeaves({ count = 16, at = [-8, 0, -22] as [number, number, number], top = 52 }: { count?: number; at?: [number, number, number]; top?: number }) {
-  const ref = useRef<THREE.InstancedMesh>(null!)
-  const d = useMemo(() => new THREE.Object3D(), [])
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
-    for (let i = 0; i < count; i++) {
-      const p = (t * 0.05 + i / count) % 1
-      d.position.set(
-        at[0] + (hash(i, 1, 3) - 0.5) * 18 + Math.sin(t * 0.6 + i * 2.3) * 2,
-        24 * (1 - p) + 1,
-        at[2] + (hash(i, 2, 3) - 0.5) * 18 + Math.cos(t * 0.5 + i * 1.9) * 2,
-      )
-      d.rotation.set(t * 1.5 + i, t + i * 2, 0)
-      d.scale.setScalar(0.9)
-      d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
-    }
-    ref.current.instanceMatrix.needsUpdate = true
-  })
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
-      <boxGeometry args={[1, 0.2, 1]} /><meshBasicMaterial color="#f2a33a" />
-    </instancedMesh>
-  )
-}
+
 
 /* ───────────── Sao băng: thi thoảng lướt dài qua bầu trời ───────────── */
 const SKY_TARGET = new THREE.Vector3(0, 2.8, 0) // trùng CAMERA.orbit.target

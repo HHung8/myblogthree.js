@@ -4,7 +4,7 @@ import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { AURORA, CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
-import { Embers, FallingLeaves, Fireflies, Flame, Smoke, ShootingStars, Aurora } from './effects'
+import { Embers, Fireflies, Flame, Smoke, ShootingStars, Aurora } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
 import { easel } from './models/easel'
@@ -457,10 +457,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
 
         <Fireflies count={FX.fireflies.count} minX={FX.fireflies.minX} maxX={FX.fireflies.maxX} minZ={FX.fireflies.minZ} maxZ={FX.fireflies.maxZ} />
         {L.maple.visible && (
-          <>
-            <group position={L.maple.position}><Voxels items={maple} /></group>
-            {FX.fallingLeaves.enabled && <FallingLeaves at={L.maple.position} count={FX.fallingLeaves.count} top={FX.fallingLeaves.top} />}
-          </>
+          <group position={L.maple.position}><Voxels items={maple} /></group>
         )}
       </group>
 

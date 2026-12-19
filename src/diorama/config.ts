@@ -173,7 +173,6 @@ export const EFFECTS = {
   smoke: { count: 28, height: 50, origin: [0, 17, 0] as Vec3 },
   embers: { count: 40 },
   fireflies: { count: 14, minX: -22, maxX: 32, minZ: -22, maxZ: 32 },
-  fallingLeaves: { enabled: true, count: 16, top: 52 }, // rơi quanh cây phong
   stars: { count: 140 },
 }
 
