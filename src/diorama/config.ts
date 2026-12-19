@@ -116,7 +116,7 @@ export const ABOUT_ME = {
 
 export const HOVER_IMAGE = {
   opacity: 1,       // độ đậm của ảnh
-  resolution: 90,   // thấp hơn = nhòe hơn
+  resolution: 24,   // thấp hơn = nhòe hơn
   saturation: 1.5,  // màu rực hơn
   width: 4,         // chiều rộng khung ảnh (tường dài 5.35)
   height: 3,        // chiều cao khung ảnh (tường cao 6.2)
