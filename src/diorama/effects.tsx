@@ -6,15 +6,14 @@ import { hash, HOT } from './voxel'
 /* Các hiệu ứng chuyển động: lửa, khói, than hồng, đom đóm, lá rơi, sao băng. Số lượng chỉnh trong config.ts */
 
 /* ───────────── Lửa (hạt voxel), than hồng, khói ───────────── */
-
 const FLAME = {
-  height: 28,        // chiều cao ngọn lửa (cũ: 26)
-  width: 18,          // độ rộng chân lửa (cũ: 8)
-  particleBase: 1.3, // kích thước hạt nhỏ nhất, ở đỉnh (cũ: 1.3)
-  particleGrow: 4.2, // hạt to thêm ở chân lửa (cũ: 4.2)
-  speed: 1.5,        // tốc độ xoáy (cũ: 1.5)
-  glowScale: 2,      // quầng sáng quanh lửa (1 = như cũ)
-  light: 5,          // cường độ đèn cam (cũ: 5)
+  height: 28,
+  width: 10,
+  particleBase: 1.1,
+  particleGrow: 3.5,
+  speed: 1.5,
+  glowScale: 1.2,
+  light: 4,
 }
 
 export function Flame({ count = 170 }: { count?: number }) {
@@ -28,9 +27,9 @@ export function Flame({ count = 170 }: { count?: number }) {
       const s = hash(i, 1, 2), p = (t * (0.55 + 0.5 * s) + s * 7) % 1
       const a = hash(i, 3, 4) * 6.28 + t * FLAME.speed, r = (1 - p) * FLAME.width * hash(i, 5, 6)
       d.position.set(Math.cos(a) * r, 1 + p * FLAME.height, Math.sin(a) * r)
-      d.scale.setScalar(FLAME.particleBase + (1 - p) * FLAME.particleGrow)
+      d.scale.setScalar((FLAME.particleBase + (1 - p) * FLAME.particleGrow) * Math.min(1, (1 - p) * 3))
       d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
-      ref.current.setColorAt(i, p < 0.25 ? c.set('#fff0b0').multiplyScalar(3) : p < 0.6 ? c.set('#ffb52e').multiplyScalar(3.5) : c.set('#ff6a1a').multiplyScalar(3.5))
+      ref.current.setColorAt(i, p < 0.25 ? c.set('#fff0b0').multiplyScalar(2.5) : p < 0.6 ? c.set('#ffb52e').multiplyScalar(2.5) : c.set('#ff6a1a').multiplyScalar(2.5))
     }
     ref.current.instanceMatrix.needsUpdate = true
     ref.current.instanceColor!.needsUpdate = true
@@ -41,11 +40,24 @@ export function Flame({ count = 170 }: { count?: number }) {
       <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
         <boxGeometry /><meshBasicMaterial toneMapped={false} />
       </instancedMesh>
-      {([[-4, 3], [3, -4], [5, 4], [-2, -5.5], [0, 0]] as [number, number][]).map(([x, z], i) => (
-        <mesh key={i} position={[x, -0.2, z]}><boxGeometry args={[4.5, 2, 4.5]} /><meshBasicMaterial color={HOT(i % 2 ? '#ff5a1a' : '#ff8a2a', 3)} toneMapped={false} /></mesh>
-      ))}
-      {([[10, 0.07], [16, 0.04]] as [number, number][]).map(([r, op], i) => (
-         <mesh key={'g' + i} position={[0, 8 * FLAME.glowScale, 0]} raycast={() => null} userData={{ isOutline: true }}>
+      {/* lòng bếp tối */}
+      <mesh position={[0, -0.2, 0]}>
+        <cylinderGeometry args={[13, 13, 1, 12]} />
+        <meshStandardMaterial color="#1c1512" roughness={1} />
+      </mesh>
+      {/* củi xếp vòng quanh */}
+      {Array.from({ length: 6 }, (_, i) => {
+        const a = (i / 6) * Math.PI * 2
+        return (
+          <mesh key={i} position={[Math.cos(a) * 8, 1.5, Math.sin(a) * 8]} rotation={[0, -a, 0.25]}>
+            <boxGeometry args={[9, 2.5, 2.5]} />
+            <meshStandardMaterial color={i % 2 ? '#6b3a1f' : '#8a4f2a'} roughness={1} />
+          </mesh>
+        )
+      })}
+      {/* quầng sáng: không tạo viền, không nhận chuột */}
+      {([[10, 0.05], [16, 0.025]] as [number, number][]).map(([r, op], i) => (
+        <mesh key={'g' + i} position={[0, 8 * FLAME.glowScale, 0]} raycast={() => null} userData={{ isOutline: true }}>
           <sphereGeometry args={[r * FLAME.glowScale, 24, 16]} />
           <meshBasicMaterial color="#ff9a3d" transparent opacity={op} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
         </mesh>

@@ -40,6 +40,13 @@ export const CONTENT = {
     cta: 'View photos',
   },
 
+  fire: {
+    title: "Campfire",
+    wall: `Sit by the fire for a while.`,
+    desc: `Comming Soon`,
+    cta: 'Close',
+  },
+
   coffee: {
     title: 'About Me',
     wall: `Self-taught developer. Language learner. Travel lover.`,

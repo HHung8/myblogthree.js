@@ -12,7 +12,7 @@ import { Lamp } from './models/lamp'
 import { Laptop } from './models/laptop'
 import { stump } from './models/stump'
 import { tent } from './models/tent'
-import { ground, flowers, pit, FLAME_SCALE } from './models/terrain'
+import { ground, flowers, pit, potFrame, FLAME_SCALE } from './models/terrain'
 import { maple } from './models/trees'
 import type { ObjectId } from './types'
 import { Glow, TinyFlowers, V, Voxels } from './voxel'
@@ -85,7 +85,6 @@ function GlowFrame({ w, h }: { w: number; h: number }) {
 
 function WallImage({ url }: { url: string }) {
   const [tex, setTex] = useState<THREE.CanvasTexture | null>(null)
-
   useEffect(() => {
     let alive = true
     let created: THREE.CanvasTexture | null = null
@@ -315,7 +314,7 @@ const Place = ({ p, children }: { p: Placement; children: React.ReactNode }) => 
 )
 
 /* Quầng sáng tự chạy: chọn ngẫu nhiên một vật, sáng dần, tắt dần, nghỉ một nhịp rồi sang vật khác */
-const GLOW_ITEMS: HoverId[] = ['painting', 'youtube', 'blog', 'lingo', 'coffee']
+const GLOW_ITEMS: HoverId[] = ['painting', 'youtube', 'blog', 'lingo', 'coffee', 'fire']
 const FADE_IN = 0.7 // thời gian sáng dần (giây)
 const FADE_OUT = 0.9 // thời gian tắt dần (giây)
 const HOLD_MS = 1800 // thời gian từ lúc bắt đầu sáng đến lúc bắt đầu tắt
@@ -405,16 +404,30 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
           <Voxels items={ground} />
         </group>
         <TinyFlowers items={flowers} />
+
         {/* Bếp lửa */}
+        {/* đá, lòng hố, khói, tàn lửa: không bấm, không viền */}
         <group position={[0, FIRE.offsetY + 0.5 * FIRE.scale, 0]} scale={FIRE.scale}>
           <Voxels items={pit} />
           <group scale={FLAME_SCALE * 0.5}>
-            <Flame count={FX.flame.count} />
             <Embers count={FX.embers.count} />
           </group>
           <Smoke count={FX.smoke.count} origin={FX.smoke.origin} height={FX.smoke.height} />
         </group>
-        
+
+        {/* lửa, khung, ấm: bấm được */}
+        <Interactive id="fire" highlight={lit('fire')}
+          position={[0, FIRE.offsetY + 0.5 * FIRE.scale, 0]} scale={FIRE.scale} {...interactive}>
+          <Voxels items={potFrame} />
+          <group scale={FLAME_SCALE * 0.5}>
+            <Flame count={FX.flame.count} />
+          </group>
+          {/* vùng bấm vô hình cho dễ trúng */}
+          <mesh position={[0, 6, 0]} visible={false}>
+            <cylinderGeometry args={[9, 9, 12, 12]} />
+          </mesh>
+        </Interactive>
+
         {/* Lều */}
         {L.tent.visible && (
           <Place p={L.tent}>

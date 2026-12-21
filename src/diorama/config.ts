@@ -105,6 +105,7 @@ export const HOVER_IMAGES: Record<ObjectId, string | undefined> = {
   youtube: youtubeImg,
   painting: paintingImg,
   coffee: aboutMeImg,
+  fire: "",
 }
 
 /** Nội dung hiện lên tường khi hover vào hình người */
