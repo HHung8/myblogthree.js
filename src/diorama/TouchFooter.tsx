@@ -61,6 +61,10 @@ function Footer() {
     }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: small ? 15 : 18, fontWeight: 700, color: GOLD }}>{info.title}</div>
+        <div style={{
+          fontSize: small ? 11 : 13, opacity: 0.75, marginTop: 2,
+          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        }}>{info.desc}</div>
       </div>
       <button onClick={() => window.dispatchEvent(new CustomEvent('diorama-open', { detail: id }))} style={{
         padding: small ? '10px 14px' : '12px 20px', border: 'none', background: GOLD, color: NAVY,
