@@ -16,7 +16,7 @@ export const CONTENT = {
     title: 'Blog',
     wall: `A place where I share my writing.`,
     desc: `Where I share my blog posts: reflections, things I have read, and stories I wanted to write down.`,
-    cta: 'Read the blog',
+    cta: 'Close',
   },
 
   youtube: {
