@@ -11,10 +11,10 @@ export default function About() {
   const links = useMemo(() => ({
     blog: () => navigate('/'),
     youtube: () => window.open(YOUTUBE_URL, '_blank', 'noopener'),
-    lingo: () => window.open(LINGO_URL, '_blank', 'noopener'),
+    lingo: () => window.location.assign(LINGO_URL),
     painting: () => navigate('/painting'),
     coffee: () => {},
-     fire: () => {},  
+    fire: () => {},  
   }), [navigate])
 
   return (

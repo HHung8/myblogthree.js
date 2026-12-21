@@ -1,10 +1,11 @@
 import { INFO, THEME } from './config'
 import Gallery from './Gallery'
-import Lingo from './Lingo'
 import PixelWindow from './PixelWindow'
 import type { ObjectId } from './types'
+import { LINGO_URL } from '../components/Navbar'
 import moonImg from '../assets/posts/moon.png'
 import beachImg from '../assets/posts/beach.png'
+import lingoImg from '../assets/lingo.png'
 
 /* ID video YouTube (phần sau "watch?v="). Thêm video thì thêm ID vào đây */
 const VIDEOS = ['CiPuI8S6bw8', 'esMM4rP8WdA']
@@ -28,7 +29,6 @@ const BLOG_POSTS: { title: string; excerpt: string; url: string; image?: string 
 
 export default function InfoPopup({ id, onClose, onOpen }: { id: ObjectId; onClose: () => void; onOpen: () => void }) {
   if (id === 'painting') return <Gallery onClose={onClose} />
-  if (id === 'lingo') return <Lingo onClose={onClose} />
 
   const info = INFO[id]
   return (
@@ -78,6 +78,20 @@ export default function InfoPopup({ id, onClose, onOpen }: { id: ObjectId; onClo
             </a>
           ))}
         </div>
+      )}
+
+      {id === 'lingo' && (
+        <a href={LINGO_URL} aria-label="Mở app Lingo để học"
+          style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+            width: 'fit-content', margin: '0 auto 24px',
+            textDecoration: 'none', color: THEME.accent,
+            fontFamily: 'system-ui, sans-serif', cursor: 'pointer',
+          }}>
+          <img src={lingoImg} alt="Lingo"
+            style={{ width: 96, height: 96, borderRadius: 20, objectFit: 'cover' }} />
+          <span style={{ fontWeight: 700 }}>Vào học →</span>
+        </a>
       )}
 
       <button onClick={onOpen} style={{
