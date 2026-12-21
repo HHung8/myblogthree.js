@@ -45,7 +45,7 @@ export function Flame({ count = 170 }: { count?: number }) {
         <mesh key={i} position={[x, -0.2, z]}><boxGeometry args={[4.5, 2, 4.5]} /><meshBasicMaterial color={HOT(i % 2 ? '#ff5a1a' : '#ff8a2a', 3)} toneMapped={false} /></mesh>
       ))}
       {([[10, 0.07], [16, 0.04]] as [number, number][]).map(([r, op], i) => (
-        <mesh key={'g' + i} position={[0, 8 * FLAME.glowScale, 0]}>
+         <mesh key={'g' + i} position={[0, 8 * FLAME.glowScale, 0]} raycast={() => null} userData={{ isOutline: true }}>
           <sphereGeometry args={[r * FLAME.glowScale, 24, 16]} />
           <meshBasicMaterial color="#ff9a3d" transparent opacity={op} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
         </mesh>
@@ -86,42 +86,6 @@ export function Smoke({ count = 28, height = 64, origin = [0, 17, 0] }: { count?
     <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
       <sphereGeometry args={[1, 14, 10]} />
       <meshBasicMaterial color="#ffffff" transparent opacity={0.9} depthWrite={false} />
-    </instancedMesh>
-  )
-}
-/* ───────────── Đom đóm bay quanh khung cảnh ───────────── */
-export function Fireflies({ count = 14, minX = -22, maxX = 32, minZ = -22, maxZ = 32, seed = 0 }: {
-  count?: number; minX?: number; maxX?: number; minZ?: number; maxZ?: number; seed?: number
-}) {
-  const ref = useRef<THREE.InstancedMesh>(null!)
-  const d = useMemo(() => new THREE.Object3D(), [])
-  const seeds = useMemo(() => Array.from({ length: count }, (_, i) => {
-    const n = i + 1 + seed
-    const fx = (0.5 + 0.7548776662 * n) % 1, fz = (0.5 + 0.569840291 * n) % 1   // chia đều khắp mặt đất
-    return {
-      x: minX + fx * (maxX - minX), z: minZ + fz * (maxZ - minZ), y: 3 + hash(n, 2, 9) * 10,
-      ax: 2 + hash(n, 4, 9) * 4, ay: 1 + hash(n, 5, 9) * 2.5, az: 2 + hash(n, 6, 9) * 4,
-      f: 0.25 + hash(n, 7, 9) * 0.45, b: 1.2 + hash(n, 8, 9) * 2.2, ph: hash(n, 9, 9) * 6.28,
-    }
-  }), [count, minX, maxX, minZ, maxZ, seed])
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
-    seeds.forEach((s, i) => {
-      d.position.set(
-        s.x + Math.sin(t * s.f + s.ph) * s.ax,
-        s.y + Math.sin(t * s.f * 1.7 + s.ph * 2) * s.ay,
-        s.z + Math.cos(t * s.f * 0.9 + s.ph) * s.az,
-      )
-      const blink = Math.max(0, Math.sin(t * s.b + s.ph))
-      d.scale.setScalar(0.2 + 0.9 * blink * blink)
-      d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
-    })
-    ref.current.instanceMatrix.needsUpdate = true
-  })
-  return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
-      <boxGeometry />
-      <meshBasicMaterial color={HOT('#d6ff4a', 3)} toneMapped={false} />
     </instancedMesh>
   )
 }

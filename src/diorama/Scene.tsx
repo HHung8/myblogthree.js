@@ -4,7 +4,7 @@ import { Line, OrbitControls, Text } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { AURORA, CAMERA, EFFECTS, FIRE, HOVER_IMAGE, HOVER_IMAGES, HOVER_TEXT, INFO, LAYOUT, LIGHTS, POSTFX, TEXT, THEME, type Placement } from './config'
-import { Embers, Fireflies, Flame, Smoke, ShootingStars, Aurora } from './effects'
+import { Embers, Flame, Smoke, ShootingStars, Aurora } from './effects'
 import { backpack } from './models/backpack'
 import { CameraOnTripod } from './models/camera'
 import { easel } from './models/easel'
@@ -414,6 +414,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
           </group>
           <Smoke count={FX.smoke.count} origin={FX.smoke.origin} height={FX.smoke.height} />
         </group>
+        
         {/* Lều */}
         {L.tent.visible && (
           <Place p={L.tent}>
@@ -450,12 +451,13 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
         <Interactive id="blog" highlight={lit('blog')} {...L.lingo} {...interactive}>
           <Voxels items={backpack} />
         </Interactive>
+
         {/* máy ảnh trên chân máy → YouTube */}
         <Interactive id="youtube" highlight={lit('youtube')} {...L.youtube} {...interactive}>
           <CameraOnTripod />
         </Interactive>
 
-        <Fireflies count={FX.fireflies.count} minX={FX.fireflies.minX} maxX={FX.fireflies.maxX} minZ={FX.fireflies.minZ} maxZ={FX.fireflies.maxZ} />
+
         {L.maple.visible && (
           <group position={L.maple.position}><Voxels items={maple} /></group>
         )}
