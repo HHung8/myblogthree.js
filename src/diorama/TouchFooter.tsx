@@ -59,6 +59,9 @@ function Footer() {
       background: NAVY, border: `${small ? 2 : 3}px solid ${LINE}`, color: '#fff', fontFamily: 'system-ui, sans-serif',
       boxShadow: `0 -4px 0 ${GOLD}, 0 4px 0 ${GOLD}, -4px 0 0 ${GOLD}, 4px 0 0 ${GOLD}`,
     }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: small ? 15 : 18, fontWeight: 700, color: GOLD }}>{info.title}</div>
+      </div>
       <button onClick={() => window.dispatchEvent(new CustomEvent('diorama-open', { detail: id }))} style={{
         padding: small ? '10px 14px' : '12px 20px', border: 'none', background: GOLD, color: NAVY,
         fontSize: small ? 14 : 16, fontWeight: 700, cursor: 'pointer',
