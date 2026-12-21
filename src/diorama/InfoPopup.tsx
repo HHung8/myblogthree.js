@@ -55,12 +55,16 @@ export default function InfoPopup({ id, onClose, onOpen }: { id: ObjectId; onClo
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
         }}>
           {BLOG_POSTS.map((p) => (
-            <a key={p.url} className="gal-item" href={p.url} target="_blank" rel="noreferrer"
+            /* Mở ngay trong tab hiện tại để tránh trình duyệt trong app chặn tab mới */
+            <a key={p.url} className="gal-item" href={p.url}
+              onClick={(e) => e.stopPropagation()}
               style={{
                 display: 'flex', flexDirection: 'column', overflow: 'hidden',
                 aspectRatio: 'auto', height: 'auto',
                 textDecoration: 'none', color: 'inherit',
                 fontFamily: 'system-ui, sans-serif', cursor: 'pointer',
+                position: 'relative', zIndex: 1,
+                pointerEvents: 'auto', touchAction: 'manipulation',
               }}>
               {p.image && (
                 <img src={p.image} alt={p.title} loading="lazy"
@@ -75,7 +79,6 @@ export default function InfoPopup({ id, onClose, onOpen }: { id: ObjectId; onClo
           ))}
         </div>
       )}
-
 
       <button onClick={onOpen} style={{
         padding: '10px 18px', border: 'none', background: THEME.accent, color: THEME.popup.buttonText,
