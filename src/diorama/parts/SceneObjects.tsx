@@ -8,7 +8,7 @@ import { Lamp } from '../models/lamp'
 import { Laptop } from '../models/laptop'
 import { stump } from '../models/stump'
 import { tent } from '../models/tent'
-import { maple } from '../models/trees'
+import { maple, } from '../models/trees'
 import { Glow, Voxels } from '../voxel'
 import { Interactive, type GroupProps } from './Interactive'
 

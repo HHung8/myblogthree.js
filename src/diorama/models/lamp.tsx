@@ -17,12 +17,6 @@ export function Lamp({ c = '#ffd36a' }: { c?: string }) {
       <Voxels items={lampBody} />
       {/* kính gần sát mặt ngoài, cột góc vẫn nhô ra làm viền */}
       <Glow p={[0, 4.5, 0]} s={[4.4, 7, 4.4]} c={c} />
-      {([[6, 0.07], [10, 0.03]] as [number, number][]).map(([r, op], i) => (   // quầng sáng mờ quanh đèn
-        <mesh key={i} position={[0, 4.5, 0]}>
-          <sphereGeometry args={[r, 20, 14]} />
-          <meshBasicMaterial color="#ffb04a" transparent opacity={op} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
-        </mesh>
-      ))}
       <pointLight position={[0, 4.5, 0]} color="#ffb04a" intensity={0.9} decay={2} />
     </>
   )
