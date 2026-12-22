@@ -137,21 +137,32 @@ export const HOVER_TEXT = {
 
 /* ─────────────────────────── 4. CAMERA ─────────────────────────── */
 export const CAMERA = {
+  /** Vị trí ban đầu, camera sẽ quay về đây khi chuột nằm trên mô hình */
   position: [8.8, 12, 11] as Vec3,
-  zoom: 150, // giá trị khởi tạo; FitCamera sẽ tự tính lại theo kích thước màn hình
+  zoom: 150, // giá trị khởi tạo, CameraRig tự tính lại theo kích thước màn hình
   near: 0.1,
   far: 100,
-  dpr: [1.5, 2] as [number, number], // độ nét (giảm xuống [1, 1.5] nếu máy yếu)
-  /** FitCamera: zoom = min(chiềuRộng / fit.width, chiềuCao / fit.height). Số càng lớn → cảnh càng nhỏ. */
+  dpr: [1.5, 2] as [number, number], // độ nét, máy yếu thì dùng [1, 1.5]
+
+  /** zoom = min(rộng / fit.width, cao / fit.height). Số càng lớn thì cảnh càng nhỏ */
   fit: { width: 9, height: 11 },
-  /** Giới hạn khi người dùng kéo chuột xoay (radian) */
+
+  /** Chuyển động nhẹ theo chuột */
+  sway: {
+    yaw: 0.07,    // lắc trái/phải (radian)
+    pitch: 0.035, // nghiêng lên/xuống (radian)
+    follow: 3,    // tốc độ bám theo: lớn hơn = nhanh hơn
+  },
+
+  /** target: điểm camera nhìn vào. min/max: giới hạn khi kéo chuột xoay (radian) */
   orbit: {
     target: [0, 2.8, 0] as Vec3,
-    minPolarAngle: 0.94, maxPolarAngle: 1.10,     // nghiêng lên/xuống
-    minAzimuthAngle: 0.42, maxAzimuthAngle: 0.82, // xoay trái/phải
+    minPolarAngle: 0.94,
+    maxPolarAngle: 1.10,
+    minAzimuthAngle: 0.42,
+    maxAzimuthAngle: 0.82,
   },
 }
-
 /* ─────────────────────────── 5. LIGHTS ─────────────────────────── */
 export const LIGHTS = {
   hemisphere: { sky: '#cfdcff', ground: '#7a6a5a', intensity: 2.0 },

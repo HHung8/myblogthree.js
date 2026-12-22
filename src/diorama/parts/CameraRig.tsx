@@ -3,25 +3,21 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CAMERA } from '../config'
 
-const SPEED = 0.004 // độ nhạy khi kéo
-const FOLLOW = 8    // bám theo tay
-const RETURN = 4    // tốc độ về vị trí ban đầu
+const { yaw: YAW, pitch: PITCH, follow: FOLLOW } = CAMERA.sway
 
-const O = CAMERA.orbit
-const target = new THREE.Vector3(...O.target)
+const target = new THREE.Vector3(...CAMERA.orbit.target)
 const start = new THREE.Spherical().setFromVector3(new THREE.Vector3(...CAMERA.position).sub(target))
-const midYaw = start.theta // góc trái/phải ban đầu
-const midPitch = start.phi // góc lên/xuống ban đầu
-const yawRange = (O.maxAzimuthAngle - O.minAzimuthAngle) / 2
-const pitchRange = (O.maxPolarAngle - O.minPolarAngle) / 2
+const goal = new THREE.Vector3()
 
-// giới hạn mềm: tiến dần đến mép chứ không dừng đột ngột
-const soft = (v: number, range: number) => (range > 0 ? range * Math.tanh(v / range) : 0)
+// hộp bao khối đất + hai tấm kính (đơn vị thế giới)
+const DIORAMA = new THREE.Box3(new THREE.Vector3(-2.7, -0.9, -2.7), new THREE.Vector3(2.7, 6.2, 2.7))
+const raycaster = new THREE.Raycaster()
+const ndc = new THREE.Vector2()
 
 export function CameraRig() {
   const { camera, size, gl } = useThree()
-  const drag = useRef({ on: false, x: 0, y: 0, dx: 0, dy: 0 })
-  const angle = useRef({ yaw: midYaw, pitch: midPitch })
+  const mouse = useRef({ x: 0, y: 0 })                 // đích theo chuột
+  const smooth = useRef({ x: 0, y: 0, cx: 0, cy: 0 })  // giá trị đã làm mượt
 
   useLayoutEffect(() => {
     camera.zoom = Math.min(size.width / CAMERA.fit.width, size.height / CAMERA.fit.height)
@@ -29,36 +25,50 @@ export function CameraRig() {
   }, [camera, size])
 
   useEffect(() => {
-    const el = gl.domElement
-    el.style.touchAction = 'none'
-    const down = (e: PointerEvent) => {
-      drag.current = { on: true, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }
-    }
-    const move = (e: PointerEvent) => {
-      const d = drag.current
-      if (!d.on) return
-      d.dx = (e.clientX - d.x) * SPEED
-      d.dy = (e.clientY - d.y) * SPEED
-    }
-    const up = () => { drag.current.on = false; drag.current.dx = drag.current.dy = 0 }
-    el.addEventListener('pointerdown', down)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
-    return () => {
-      el.removeEventListener('pointerdown', down)
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-    }
-  }, [gl])
+    const m = mouse.current
+    // camera "ảo" đứng ở vị trí gốc, để vùng nhận chuột không xê dịch khi camera lắc
+    const home = camera.clone()
 
-  useFrame((_, dt) => {
-    const d = drag.current, a = angle.current
-    const k = d.on ? FOLLOW : RETURN
-    a.yaw = THREE.MathUtils.damp(a.yaw, midYaw - soft(d.dx, yawRange), k, dt)
-    a.pitch = THREE.MathUtils.damp(a.pitch, midPitch - soft(d.dy, pitchRange), k, dt)
-    camera.position.setFromSphericalCoords(start.radius, a.pitch, a.yaw).add(target)
+    const move = (e: PointerEvent) => {
+      const r = gl.domElement.getBoundingClientRect()
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+
+      home.copy(camera) // lấy zoom/projection mới nhất
+      home.position.set(...CAMERA.position)
+      home.lookAt(target)
+      home.updateMatrixWorld()
+      raycaster.setFromCamera(ndc, home)
+      const inside = raycaster.ray.intersectsBox(DIORAMA)
+
+      // chuột trên mô hình: quay về vị trí ban đầu
+      m.x = inside ? 0 : THREE.MathUtils.clamp(ndc.x, -1, 1)
+      m.y = inside ? 0 : THREE.MathUtils.clamp(-ndc.y, -1, 1)
+    }
+    const reset = () => { m.x = m.y = 0 } // chuột rời trang thì về giữa
+
+    window.addEventListener('pointermove', move)
+    document.documentElement.addEventListener('pointerleave', reset)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', reset)
+    }
+  }, [camera, gl])
+
+  useFrame((_, delta) => {
+    const m = mouse.current
+    const s = smooth.current
+    const dt = Math.min(delta, 1 / 30) // tránh nhảy khi bị tụt khung hình
+    const { damp } = THREE.MathUtils
+
+    // lớp 1: làm mềm đích
+    s.x = damp(s.x, m.x, FOLLOW, dt)
+    s.y = damp(s.y, m.y, FOLLOW, dt)
+    // lớp 2: camera trôi theo đích đã làm mềm
+    s.cx = damp(s.cx, s.x, FOLLOW, dt)
+    s.cy = damp(s.cy, s.y, FOLLOW, dt)
+
+    goal.setFromSphericalCoords(start.radius, start.phi - s.cy * PITCH, start.theta - s.cx * YAW)
+    camera.position.copy(goal.add(target))
     camera.lookAt(target)
   })
 
