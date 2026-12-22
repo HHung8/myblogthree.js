@@ -68,10 +68,10 @@ function GlowFrame({ w, h }: { w: number; h: number }) {
 
   // lineWidth tính bằng pixel; lớp ngoài rộng và mờ, lớp trong mảnh và đậm
   const layers = [
-    { width: 18, op: 0.06, c: bright },
-    { width: 11, op: 0.12, c: bright },
-    { width: 6, op: 0.3, c: bright },
-    { width: 3, op: 1, c: core },
+    { width: 7, op: 0.05, c: bright },   // cũ 18
+    { width: 4, op: 0.12, c: bright },   // cũ 11
+    { width: 2.5, op: 0.3, c: bright },  // cũ 6
+    { width: 1.2, op: 1, c: core },      // cũ 3
   ]
   return (
     <>
@@ -162,15 +162,10 @@ function FitCamera() {
  * mỗi bản lệch vài pixel theo một hướng, chỉ vẽ ngoài vùng mặt nạ → ra viền bao ngoài.
  */
 const GLOW_COLOR = '#ffd27a' // màu ánh sáng
-const GLOW_POWER = 2 // > 1 để bloom toả sáng; càng lớn càng chói
+const GLOW_POWER = 3 // > 1 để bloom toả sáng; càng lớn càng chói
 /* Các lớp từ trong ra ngoài: px = độ toả (pixel), opacity = độ đậm */
-const GLOW_RINGS = [
-  { px: 3, opacity: 0.9 },
-  { px: 6, opacity: 0.5 },
-  { px: 10, opacity: 0.25 },
-  { px: 15, opacity: 0.1 },
-]
-const GLOW_STEPS = 12 // số bản sao mỗi lớp; giảm xuống 8 nếu điện thoại bị giật
+const GLOW_RINGS = [{ px: 4, opacity: 0.9 }]
+const GLOW_STEPS = 8 // số bản sao mỗi lớp; giảm xuống 8 nếu điện thoại bị giật
 
 function makeOutline() {
   const mask = new THREE.MeshBasicMaterial({
@@ -275,12 +270,14 @@ function Interactive({ id, position, rotation, scale = 1, highlight = false, onS
       level.current = THREE.MathUtils.clamp(level.current + (highlight ? dt / FADE_IN : -dt / FADE_OUT), 0, 1)
       const eased = THREE.MathUtils.smoothstep(level.current, 0, 1)
       glow.hulls.forEach((m) => { m.opacity = m.userData.opacity * eased })
-      if (!highlight && level.current === 0) setMounted(false)
+      // if (!highlight && level.current === 0) setMounted(false)
     }
     // viền chạy theo khi lửa hoặc người chuyển động
+    const on = level.current > 0
     outlines.current.forEach(([src, c]) => {
+      c.visible = on && src.visible
+      if (!c.visible) return
       c.position.copy(src.position); c.quaternion.copy(src.quaternion); c.scale.copy(src.scale)
-      c.visible = src.visible
       if ((src as THREE.InstancedMesh).isInstancedMesh) (c as THREE.InstancedMesh).count = (src as THREE.InstancedMesh).count
     })
   })
@@ -315,10 +312,11 @@ const Place = ({ p, children }: { p: Placement; children: React.ReactNode }) => 
 
 /* Quầng sáng tự chạy: chọn ngẫu nhiên một vật, sáng dần, tắt dần, nghỉ một nhịp rồi sang vật khác */
 const GLOW_ITEMS: HoverId[] = ['painting', 'youtube', 'blog', 'lingo', 'coffee', 'fire']
-const FADE_IN = 0.7 // thời gian sáng dần (giây)
-const FADE_OUT = 0.9 // thời gian tắt dần (giây)
-const HOLD_MS = 1800 // thời gian từ lúc bắt đầu sáng đến lúc bắt đầu tắt
-const PAUSE_MS = 1100 // thời gian từ lúc bắt đầu tắt đến lúc vật khác sáng
+const FADE_IN = 0.15   // giây
+const FADE_OUT = 0.25  // giây
+const STEP_MS = 1000    // cứ 0.5 giây nhảy sang vật khác
+const ROUND_PAUSE_MS = 5000
+
 
 export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void; onHover: (id: ObjectId | null) => void }) {
   const L = LAYOUT, O = CAMERA.orbit, FX = EFFECTS, PX = POSTFX
@@ -328,17 +326,22 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
   useEffect(() => {
     if (hoverId) { setAutoId(null); return } // đang hover: dừng tự chạy
     let timer: number
-    const show = () => {
-      const choices = GLOW_ITEMS.filter((id) => id !== lastId.current) // không lặp lại vật vừa sáng
-      const next = choices[Math.floor(Math.random() * choices.length)]
-      lastId.current = next
-      setAutoId(next)
-      timer = window.setTimeout(() => {
-        setAutoId(null)
-        timer = window.setTimeout(show, PAUSE_MS)
-      }, HOLD_MS)
+    let queue: HoverId[] = [] // các vật còn lại trong vòng này
+    const newRound = () => {
+      queue = [...GLOW_ITEMS].sort(() => Math.random() - 0.5) // xáo thứ tự
+      show()
     }
-    timer = window.setTimeout(show, 600)
+    const show = () => {
+      const next = queue.shift()
+      if (!next) { // hết vòng: tắt, nghỉ rồi chạy lại
+        setAutoId(null)
+        timer = window.setTimeout(newRound, ROUND_PAUSE_MS)
+        return
+      }
+      setAutoId(next)
+      timer = window.setTimeout(show, STEP_MS)
+    }
+    newRound()
     return () => window.clearTimeout(timer)
   }, [hoverId])
 
