@@ -314,7 +314,7 @@ const Place = ({ p, children }: { p: Placement; children: React.ReactNode }) => 
 const GLOW_ITEMS: HoverId[] = ['painting', 'youtube', 'blog', 'lingo', 'coffee', 'fire']
 const FADE_IN = 0.15   // giây
 const FADE_OUT = 0.25  // giây
-const STEP_MS = 1000    // cứ 0.5 giây nhảy sang vật khác
+const STEP_MS = 900    // cứ 0.5 giây nhảy sang vật khác
 const ROUND_PAUSE_MS = 5000
 
 
