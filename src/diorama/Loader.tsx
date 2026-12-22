@@ -34,32 +34,29 @@ export default function Loader({ ready }: { ready: boolean }) {
 
   if (gone) return null
 
+  // % chỉ tăng, chưa xong thì tối đa 99%
   maxPct.current = Math.max(maxPct.current, Math.round(progress))
   const pct = done ? 100 : Math.min(maxPct.current, 99)
 
   return (
-    <div className="ld" role="status" style={{
+    <div role="status" style={{
+      position: 'fixed', inset: 0, zIndex: 9999,
+      display: 'grid', placeItems: 'center',
       background: THEME.pageBackground, color: THEME.accent,
-      opacity: done ? 0 : 1, pointerEvents: done ? 'none' : 'auto',
+      opacity: done ? 0 : 1, transition: `opacity ${FADE_MS}ms`,
+      pointerEvents: done ? 'none' : 'auto',
     }}>
       <style>{`
-        .ld { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
-          align-items: center; justify-content: center; gap: 36px; transition: opacity ${FADE_MS}ms; }
-        .ld-cube { width: 56px; height: 56px; position: relative; transform-style: preserve-3d;
-          animation: ld-spin 3s linear infinite; }
-        .ld-cube i { position: absolute; inset: 0; border: 1.5px solid ${THEME.accent}; }
-        .ld-cube i:nth-child(1) { transform: translateZ(28px); }
-        .ld-cube i:nth-child(2) { transform: rotateY(180deg) translateZ(28px); }
-        .ld-cube i:nth-child(3) { transform: rotateY(90deg) translateZ(28px); }
-        .ld-cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(28px); }
-        @keyframes ld-spin {
-          from { transform: rotateX(-30deg) rotateY(0deg); }
-          to { transform: rotateX(-30deg) rotateY(360deg); }
+        .ld-ring {
+          grid-area: 1 / 1; width: 80px; height: 80px; border-radius: 50%;
+          border: 4px solid rgba(255,255,255,.15); border-top-color: ${THEME.accent};
+          animation: ld-spin .9s linear infinite;
         }
+        @keyframes ld-spin { to { transform: rotate(360deg) } }
       `}</style>
 
-      <div className="ld-cube" aria-hidden="true"><i /><i /><i /><i /></div>
-      <div style={{ font: '500 13px monospace' }}>{pct}%</div>
+      <div className="ld-ring" />
+      <div style={{ gridArea: '1 / 1', font: '600 16px monospace' }}>{pct}%</div>
     </div>
   )
 }
