@@ -74,7 +74,7 @@ export const INFO: Record<ObjectId, InfoEntry> = CONTENT
 export type Placement = { position: Vec3; rotation?: Vec3; scale?: number }
 
 export const FIRE = {
-  scale: 0.45, // tỉ lệ thu nhỏ cả bếp lửa
+  scale: 0.50, // tỉ lệ thu nhỏ cả bếp lửa
   offsetY: -0.9,
   flameScale: 0.6
 }
@@ -147,8 +147,8 @@ export const CAMERA = {
   /** Giới hạn khi người dùng kéo chuột xoay (radian) */
   orbit: {
     target: [0, 2.8, 0] as Vec3,
-    minPolarAngle: 0.98, maxPolarAngle: 0.98,// nghiêng lên/xuống
-    minAzimuthAngle: 0.64, maxAzimuthAngle: 0.70, // xoay trái/phải
+    minPolarAngle: 0.94, maxPolarAngle: 1.10,     // nghiêng lên/xuống
+    minAzimuthAngle: 0.42, maxAzimuthAngle: 0.82, // xoay trái/phải
   },
 }
 
