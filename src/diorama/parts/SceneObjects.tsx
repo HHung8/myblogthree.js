@@ -9,6 +9,7 @@ import { Laptop } from '../models/laptop'
 import { stump } from '../models/stump'
 import { tent } from '../models/tent'
 import { maple, } from '../models/trees'
+import { GameConsole } from './GameConsole'
 import { Glow, Voxels } from '../voxel'
 import { Interactive, type GroupProps } from './Interactive'
 
@@ -56,6 +57,7 @@ export function SceneObjects({ lit, interactive }: GroupProps) {
       <Interactive id="youtube" highlight={lit('youtube')} {...L.youtube} {...interactive}>
         <CameraOnTripod />
       </Interactive>
+      <GameConsole lit={lit} interactive={interactive} />
     </>
   )
 }

@@ -12,13 +12,21 @@ import { Walls } from './parts/Walls'
 import { useAutoGlow } from './parts/useAutoGlow'
 import { useHover } from './parts/useHover'
 
+const GAME_URL = 'https://gamewithhung.vercel.app/'
+
 /* Scene chỉ làm nhiệm vụ ghép các phần lại với nhau */
 export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void; onHover: (id: ObjectId | null) => void }) {
-  const { hoverId, hover, clear } = useHover(onSelect, onHover)
+  // máy game: vào thẳng trang, các đồ vật khác vẫn mở popup
+  const handleSelect = (id: ObjectId) => {
+    if (id === 'console') window.location.assign(GAME_URL)
+    else onSelect(id)
+  }
+
+  const { hoverId, hover, clear } = useHover(handleSelect, onHover)
   const autoId = useAutoGlow(hoverId)
 
   const lit = (id: ObjectId) => (hoverId ? hoverId === id : autoId === id)
-  const interactive = { onSelect, onHover: hover }
+  const interactive = { onSelect: handleSelect, onHover: hover }
 
   return (
     <>

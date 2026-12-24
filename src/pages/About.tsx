@@ -13,8 +13,9 @@ export default function About() {
     youtube: () => window.open(YOUTUBE_URL, '_blank', 'noopener'),
     lingo: () => window.location.assign(LINGO_URL),
     painting: () => navigate('/painting'),
-    coffee: () => {},
-    fire: () => {},  
+    coffee: () => { },
+    fire: () => { },
+    console: () => { window.location.href = 'https://gamewithhung.vercel.app/' },
   }), [navigate])
 
   return (

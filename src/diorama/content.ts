@@ -65,4 +65,10 @@ This little world is a reflection of the things I love and the journey I'm on.
 "Life is too short for petty arguments, hurtful words and blame. There is only time for love."`,
     cta: 'Close',
   },
+  console: {
+    title: 'Games',
+    wall: 'Games I enjoy',
+    desc: 'A few games I like to play in my free time.',
+    cta: 'See more',
+  },
 }
