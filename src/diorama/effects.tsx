@@ -71,7 +71,7 @@ export function Flame({ count = 170 }: { count?: number }) {
 const SMOKE_DARK = new THREE.Color('#717171')
 const SMOKE_LIGHT = new THREE.Color('#636467')
 const SMOKE_SPEED = 0.14 // tốc độ bay lên: tăng = nhanh hơn
-export function Smoke({ count = 28, height = 64, origin = [0, 17, 0] }: { count?: number; height?: number; origin?: [number, number, number] }) {
+export function Smoke({ count = 14, height = 28, origin = [0, 17, 0] }: { count?: number; height?: number; origin?: [number, number, number] }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const d = useMemo(() => new THREE.Object3D(), [])
   const c = useMemo(() => new THREE.Color(), [])

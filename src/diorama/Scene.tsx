@@ -26,7 +26,7 @@ export function Scene({ onSelect, onHover }: { onSelect: (id: ObjectId) => void;
   const autoId = useAutoGlow(hoverId)
 
   const lit = (id: ObjectId) => (hoverId ? hoverId === id : autoId === id)
-  const interactive = { onSelect: handleSelect, onHover: hover }
+  const interactive = { onSelect: handleSelect, onHover: hover, hoverId }
 
   return (
     <>

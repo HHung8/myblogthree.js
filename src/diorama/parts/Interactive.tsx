@@ -4,24 +4,39 @@ import * as THREE from 'three'
 import type { ObjectId } from '../types'
 import { TOUCH } from '../TouchFooter'
 import { makeOutline } from './outline'
+import { ObjectLabel } from './ObjectLabel'
 
 const FADE_IN = 0.15  // giây
 const FADE_OUT = 0.25 // giây
 
+// Tên và icon hiện khi hover, sửa ở đây
+const LABELS: Partial<Record<ObjectId, [string, string]>> = {
+  coffee: ['About me', '☕'],
+  painting: ['My photos', '🎨'],
+  lingo: ['Lingo App', '💻'],
+  blog: ['My Blogs', '🎒'],
+  youtube: ['YouTube', '🎬'],
+  console: ['Gaming', '🎮'],
+  fire: ['Campfire', '🔥'],
+}
+
 export type InteractiveHandlers = {
   onSelect: (id: ObjectId) => void
   onHover: (id: ObjectId | null) => void
+  hoverId?: ObjectId | null // vật đang được trỏ vào (không tính tự sáng)
 }
 export type GroupProps = { lit: (id: ObjectId) => boolean; interactive: InteractiveHandlers }
 
 /* Bọc một đồ vật.
- * Máy tính: di chuột thì hiện viền, bấm thì mở popup.
+ * Máy tính: di chuột thì hiện viền + nhãn, bấm thì mở popup.
  * Điện thoại: chạm thì chỉ xem trước, mở bằng nút trên thanh dưới đáy. */
-export function Interactive({ id, position, rotation, scale = 1, highlight = false, onSelect, onHover, children }: InteractiveHandlers & {
+export function Interactive({ id, position, rotation, scale = 1, highlight = false, label, icon, labelAt, hoverId, onSelect, onHover, children }: InteractiveHandlers & {
   id: ObjectId; position: [number, number, number]; rotation?: [number, number, number]; scale?: number
   highlight?: boolean; children: ReactNode
+  label?: string; icon?: ReactNode; labelAt?: [number, number, number]
 }) {
   const ref = useRef<THREE.Group>(null!)
+  const text = label ?? LABELS[id]?.[0] ?? String(id)
   const outlines = useRef<[THREE.Object3D, THREE.Object3D][]>([]) // [vật gốc, bản sao viền]
   const gl = useThree((st) => st.gl)
   const dom = gl.domElement
@@ -50,7 +65,7 @@ export function Interactive({ id, position, rotation, scale = 1, highlight = fal
         if ((o as THREE.InstancedMesh).isInstancedMesh) {
           const im = o as THREE.InstancedMesh
           c = new THREE.InstancedMesh(im.geometry, material, im.count)
-          ;(c as THREE.InstancedMesh).instanceMatrix = im.instanceMatrix
+            ; (c as THREE.InstancedMesh).instanceMatrix = im.instanceMatrix
         } else {
           c = new THREE.Mesh(m.geometry, material)
         }
@@ -105,6 +120,7 @@ export function Interactive({ id, position, rotation, scale = 1, highlight = fal
         onSelect(id)
       }}>
       {children}
+      <ObjectLabel target={ref} show={hoverId === id} text={text} icon={icon ?? LABELS[id]?.[1]} at={labelAt} />
     </group>
   )
 }

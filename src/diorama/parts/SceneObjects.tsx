@@ -8,8 +8,8 @@ import { Lamp } from '../models/lamp'
 import { Laptop } from '../models/laptop'
 import { stump } from '../models/stump'
 import { tent } from '../models/tent'
-import { maple, } from '../models/trees'
 import { GameConsole } from './GameConsole'
+import { BodhiTree } from '../models/bodhiTree'
 import { Glow, Voxels } from '../voxel'
 import { Interactive, type GroupProps } from './Interactive'
 
@@ -30,7 +30,7 @@ export function SceneObjects({ lit, interactive }: GroupProps) {
         </Place>
       )}
       {L.lamp.visible && <Place p={L.lamp}><Lamp /></Place>}
-      {L.maple.visible && <group position={L.maple.position}><Voxels items={maple} /></group>}
+      {L.maple.visible && <group position={L.maple.position} scale={0.6}><BodhiTree /></group>}
 
       {/* ── Đồ vật bấm được ── */}
       {L.coffee.visible && (

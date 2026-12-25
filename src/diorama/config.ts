@@ -83,7 +83,7 @@ export const LAYOUT = {
   /** Đồ vật bấm được (mở popup). Đổi vị trí/xoay/kích thước tại đây. */
   blog: { position: [21, -0.06, 10.6], rotation: [0, 0.675, 0], scale: 0.8 } as Placement, // gốc cây + laptop
   lingo: { position: [21, -0.15, -4], rotation: [0, 0.8, 0], scale: 0.6 } as Placement, // cặp sách
-  youtube: { position: [3, -0.1, 18], rotation: [0, 223, 0], scale: 0.45 } as Placement, // máy ảnh + chân máy
+  youtube: { position: [6, -0.9, 22], rotation: [0, 223, 0], scale: 0.45 } as Placement, // máy ảnh + chân máy
   console: { position: [-9, 0, 19], rotation: [0, 0.65, 0], scale: 0.3 } as Placement,
   /** Đồ trang trí. `visible: false` để ẩn. */
   tent: { visible: true, position: [14, 0, -19], rotation: [0, -0.6, 0], scale: 1 } as Placement & { visible: boolean }, // lều
@@ -183,7 +183,7 @@ export const POSTFX = {
 /* ─────────────────────────── 7. EFFECTS ─────────────────────────── */
 export const EFFECTS = {
   flame: { count: 170 },
-  smoke: { count: 28, height: 50, origin: [0, 17, 0] as Vec3 },
+  smoke: { count: 10, height: 28, origin: [0, 12, 0] as Vec3 },
   embers: { count: 40 },
   fireflies: { count: 14, minX: -22, maxX: 32, minZ: -22, maxZ: 32 },
   stars: { count: 140 },
