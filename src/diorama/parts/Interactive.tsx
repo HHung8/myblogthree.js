@@ -120,7 +120,7 @@ export function Interactive({ id, position, rotation, scale = 1, highlight = fal
         onSelect(id)
       }}>
       {children}
-      <ObjectLabel target={ref} show={hoverId === id} text={text} icon={icon ?? LABELS[id]?.[1]} at={labelAt} />
+      {!TOUCH && <ObjectLabel target={ref} show={hoverId === id} text={text} icon={icon ?? LABELS[id]?.[1]} at={labelAt} />}
     </group>
   )
 }
