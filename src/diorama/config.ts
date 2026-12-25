@@ -83,7 +83,7 @@ export const LAYOUT = {
   /** Đồ vật bấm được (mở popup). Đổi vị trí/xoay/kích thước tại đây. */
   blog: { position: [21, -0.06, 10.6], rotation: [0, 0.675, 0], scale: 0.8 } as Placement, // gốc cây + laptop
   lingo: { position: [21, -0.15, -4], rotation: [0, 0.8, 0], scale: 0.6 } as Placement, // cặp sách
-  youtube: { position: [6, -0.9, 22], rotation: [0, 223, 0], scale: 0.45 } as Placement, // máy ảnh + chân máy
+  youtube: { position: [6, -0.10, 22], rotation: [0, 223, 0], scale: 0.45 } as Placement, // máy ảnh + chân máy
   console: { position: [-9, 0, 19], rotation: [0, 0.65, 0], scale: 0.3 } as Placement,
   /** Đồ trang trí. `visible: false` để ẩn. */
   tent: { visible: true, position: [14, 0, -19], rotation: [0, -0.6, 0], scale: 1 } as Placement & { visible: boolean }, // lều
@@ -191,7 +191,7 @@ export const EFFECTS = {
 
 /* ─────────────────────────── 8. TERRAIN ─────────────────────────── */
 export const PALETTE = {
-  grass: ['#4f9a38', '#468e32', '#5aa842', '#3f8530'],
+  grass: ['#396f28', '#326624', '#417930', '#2d6023'],
   dirt: ['#4a2f20', '#3f281b', '#523524', '#46301f'],
   stone: ['#ece6d6', '#d6d0bf', '#b9b4a4', '#f4f0e4', '#9f9b8e'], // vòng đá quanh lửa (ngoài)
   warmStone: ['#ffd9a0', '#ffc27a', '#f2b070', '#ffe6bf', '#e8a566'], // vòng đá quanh lửa (trong, ấm hơn)

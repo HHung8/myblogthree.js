@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { bodhiTips, maple } from '../models/trees'
 import { Voxels } from '../voxel'
+import { TOUCH } from '../TouchFooter'
 
 const PER_TIP = 100 // số lá mỗi chùm
 const COUNT = bodhiTips.length * PER_TIP
@@ -81,10 +82,10 @@ const TUBES = [7, 8.5, 10, 8, 9]
 function WindChime({ position }: { position: [number, number, number] }) {
     const ref = useRef<THREE.Group>(null!)
     useFrame(({ clock }) => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
         const t = clock.elapsedTime
-        ref.current.rotation.z = Math.sin(t * 1.3) * 0.07
-        ref.current.rotation.x = Math.sin(t * 0.9 + 1) * 0.05
+        const amp = TOUCH ? 0.18 : 0.07 // điện thoại lắc mạnh hơn cho dễ thấy
+        ref.current.rotation.z = Math.sin(t * 1.8) * amp
+        ref.current.rotation.x = Math.sin(t * 1.2 + 1) * amp * 0.6
     })
     const brass = <meshStandardMaterial color="#e0ab3e" metalness={0.5} roughness={0.35} emissive="#3a2605" />
     return (

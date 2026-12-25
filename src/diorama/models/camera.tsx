@@ -6,6 +6,8 @@ import { box, dd, HOT, line, pick, Voxels, type Vox } from '../voxel'
 
 /* ───────────── Máy ảnh trên chân máy (ống kính hướng +z, màn hình LCD ở mặt sau -z) ───────────── */
 export const LCD_W = 7, LCD_H = 4
+const HEAD_SCALE = 0.8;
+
 
 export const camera = (() => {
   const o: Vox[] = []
@@ -68,7 +70,7 @@ export function CameraOnTripod() {
       {/* vùng bấm, rộng vừa đủ để không che vật bên cạnh */}
       <mesh position={[0, 18, 0]} visible={false}><boxGeometry args={[14, 36, 14]} /></mesh>
       <Voxels items={tripod} />
-      <group position={[0, TRIPOD_H + 1, 0]}>
+      <group position={[0, TRIPOD_H + 0.5 + 0.5 * HEAD_SCALE, 0]} scale={HEAD_SCALE}>
         <Voxels items={camera} />
         <CameraLcd />
       </group>
