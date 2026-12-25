@@ -83,9 +83,9 @@ function WindChime({ position }: { position: [number, number, number] }) {
     const ref = useRef<THREE.Group>(null!)
     useFrame(({ clock }) => {
         const t = clock.elapsedTime
-        const amp = TOUCH ? 0.18 : 0.07 // điện thoại lắc mạnh hơn cho dễ thấy
-        ref.current.rotation.z = Math.sin(t * 1.8) * amp
-        ref.current.rotation.x = Math.sin(t * 1.2 + 1) * amp * 0.6
+        const amp = TOUCH ? 0.07 : 0.05
+        ref.current.rotation.z = Math.sin(t * 1.2) * amp
+        ref.current.rotation.x = Math.sin(t * 0.8 + 1) * amp * 0.5
     })
     const brass = <meshStandardMaterial color="#e0ab3e" metalness={0.5} roughness={0.35} emissive="#3a2605" />
     return (
