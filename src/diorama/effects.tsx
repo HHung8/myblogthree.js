@@ -68,39 +68,77 @@ export function Flame({ count = 170 }: { count?: number }) {
 }
 
 // Khói
-const SMOKE_DARK = new THREE.Color('#717171')
-const SMOKE_LIGHT = new THREE.Color('#636467')
-const SMOKE_SPEED = 0.14 // tốc độ bay lên: tăng = nhanh hơn
-export function Smoke({ count = 14, height = 28, origin = [0, 17, 0] }: { count?: number; height?: number; origin?: [number, number, number] }) {
+const SMOKE_SPEED = 0.12 // tốc độ bay lên: tăng = nhanh hơn
+const SMOKE_OPACITY = 0.55 // độ đậm: 0 → 1
+const SMOKE_UNIFORMS = {
+  uLow: { value: new THREE.Color('#d8d2cc') },  // màu lúc mới bốc lên (hơi ấm)
+  uHigh: { value: new THREE.Color('#8f9fc4') }, // màu khi tan (ngả xanh theo trời đêm)
+  uOpacity: { value: SMOKE_OPACITY },
+}
+const SMOKE_VERTEX = `
+  attribute float aLife;
+  varying float vLife;
+  void main() {
+    vLife = aLife;
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  }
+`
+const SMOKE_FRAGMENT = `
+  uniform vec3 uLow;
+  uniform vec3 uHigh;
+  uniform float uOpacity;
+  varying float vLife;
+  void main() {
+    // hiện dần lúc đầu, mờ dần khi lên cao
+    float alpha = uOpacity * smoothstep(0.0, 0.15, vLife) * pow(1.0 - vLife, 1.5);
+    gl_FragColor = vec4(mix(uLow, uHigh, vLife), alpha);
+    #include <colorspace_fragment>
+  }
+`
+export function Smoke({ count = 18, height = 30, origin = [0, 20, 0] }: { count?: number; height?: number; origin?: [number, number, number] }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const d = useMemo(() => new THREE.Object3D(), [])
-  const c = useMemo(() => new THREE.Color(), [])
+  const life = useMemo(() => new Float32Array(count), [count])
+
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     for (let i = 0; i < count; i++) {
-      const u = t * SMOKE_SPEED + i / count // các cục cách đều nhau theo thời gian nên khói chảy liền mạch
+      const u = t * SMOKE_SPEED + i / count
       const p = u % 1
-      const rnd = hash(i, Math.floor(u), 7) // mỗi lượt bay lên lệch một chút, không lặp y hệt
+      const turn = Math.floor(u)
+      const rx = hash(i, turn, 7) - 0.5
+      const rz = hash(i, turn, 8) - 0.5
+      const spread = 1.5 + p * 7 // càng cao càng tản rộng
       d.position.set(
-        origin[0] + (rnd - 0.5) * 2.5 + Math.sin(t * 0.9 + i * 2.1) * 2 * p + p * 3.5,
+        origin[0] + rx * spread + Math.sin(t * 0.8 + p * 6) * 1.5 * p + p * p * 6,
         origin[1] + p * height,
-        origin[2] + (hash(i, Math.floor(u), 8) - 0.5) * 2.5 + Math.cos(t * 0.6 + i * 1.7) * 2 * p,
+        origin[2] + rz * spread + Math.cos(t * 0.6 + p * 5) * 1.5 * p,
       )
-      // to dần khi lên cao; nhỏ lại ở hai đầu để xuất hiện và tan đi mượt, không bị bật ra đột ngột
-      d.scale.setScalar((1.6 + p * 2.2) * (0.85 + rnd * 0.3) * Math.min(1, p * 8) * Math.min(1, (1 - p) * 3))
+      d.rotation.set(0, rx * 3 + p * 1.5, 0)
+      d.scale.setScalar((1.6 + p * 3.5) * (0.6 + hash(i, turn, 9) * 0.8))
       d.updateMatrix(); ref.current.setMatrixAt(i, d.matrix)
-      ref.current.setColorAt(i, c.copy(SMOKE_DARK).lerp(SMOKE_LIGHT, p * p * p))
+      life[i] = p
     }
     ref.current.instanceMatrix.needsUpdate = true
-    ref.current.instanceColor!.needsUpdate = true
+    ref.current.geometry.attributes.aLife.needsUpdate = true
   })
+
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
-      <sphereGeometry args={[1, 14, 10]} />
-      <meshBasicMaterial color="#ffffff" transparent opacity={0.9} depthWrite={false} />
+    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false} raycast={() => null} userData={{ isOutline: true }}>
+      <sphereGeometry args={[0.62, 14, 10]}>
+        <instancedBufferAttribute attach="attributes-aLife" args={[life, 1]} />
+      </sphereGeometry>
+      <shaderMaterial
+        uniforms={SMOKE_UNIFORMS}
+        vertexShader={SMOKE_VERTEX}
+        fragmentShader={SMOKE_FRAGMENT}
+        transparent
+        depthWrite={false}
+      />
     </instancedMesh>
   )
 }
+
 // Tàn lửa
 export function Embers({ count = 40 }: { count?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null!)

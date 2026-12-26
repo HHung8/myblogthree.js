@@ -13,7 +13,7 @@ export function ObjectLabel({ target, show, text, icon, at }: {
   const [auto, setAuto] = useState<Vec3 | null>(null)
 
   // Đo đỉnh đồ vật mỗi lần bắt đầu hover
-  useEffect(() => {
+  useEffect(() => { 
     const group = target.current
     if (!show || at || !group) return
     group.updateWorldMatrix(true, true)

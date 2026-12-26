@@ -183,7 +183,7 @@ export const POSTFX = {
 /* ─────────────────────────── 7. EFFECTS ─────────────────────────── */
 export const EFFECTS = {
   flame: { count: 170 },
-  smoke: { count: 10, height: 28, origin: [0, 12, 0] as Vec3 },
+  smoke: { count: 45, height: 60, origin: [0, 20, 0] as Vec3 },
   embers: { count: 40 },
   fireflies: { count: 14, minX: -22, maxX: 32, minZ: -22, maxZ: 32 },
   stars: { count: 140 },

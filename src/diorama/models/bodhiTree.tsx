@@ -5,9 +5,23 @@ import { bodhiTips, maple } from '../models/trees'
 import { Voxels } from '../voxel'
 import { TOUCH } from '../TouchFooter'
 
-const PER_TIP = 100 // số lá mỗi chùm
+const PER_TIP = 110 // số lá mỗi chùm
 const COUNT = bodhiTips.length * PER_TIP
-const GREENS = ['#3f8f3a', '#55a63f', '#6fbb45', '#8fcd4f', '#b2dc5c']
+const GREENS = ['#2c6b30', '#3f8f3a', '#55a63f', '#6fbb45', '#8fcd4f', '#b2dc5c']
+
+const CANOPY_SCALE = 0.87 // độ to của tán: 1 = như cũ
+const CANOPY_LIFT = 2     // nâng tán lên (ô voxel)
+const LEAF_SIZE = 0.88    // cỡ lá: 1 = như cũ
+
+/** tâm tán = trung bình các đầu nhánh */
+const CENTER = [0, 1, 2].map((k) => bodhiTips.reduce((sum, p) => sum + p[k], 0) / bodhiTips.length)
+
+/** thu một điểm về phía tâm tán rồi nâng lên */
+const fit = (p: readonly number[]): [number, number, number] => [
+    CENTER[0] + (p[0] - CENTER[0]) * CANOPY_SCALE,
+    CENTER[1] + (p[1] - CENTER[1]) * CANOPY_SCALE + CANOPY_LIFT,
+    CENTER[2] + (p[2] - CENTER[2]) * CANOPY_SCALE,
+]
 
 /** số giả ngẫu nhiên 0..1, cố định */
 const rnd = (n: number) => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v) }
@@ -46,19 +60,21 @@ function Leaves() {
         const o = new THREE.Object3D(), color = new THREE.Color()
         for (let i = 0; i < COUNT; i++) {
             // mỗi đầu nhánh một chùm lá hình bầu dục, rải theo xoắn ốc Fibonacci, đáy để hở
-            const [cx, cy, cz] = bodhiTips[Math.floor(i / PER_TIP)]
+            const tip = bodhiTips[Math.floor(i / PER_TIP)]
+            const [cx, cy, cz] = fit(tip)
             const h = 1 - ((i % PER_TIP) / PER_TIP) * 1.5, th = i * 2.39996
             const r = Math.sqrt(1 - h * h), depth = 0.7 + rnd(i) * 0.4
-            o.position.set(cx + Math.cos(th) * r * 10 * depth, cy + 3 + h * 7 * depth, cz + Math.sin(th) * r * 10 * depth)
+            const R = depth * CANOPY_SCALE
+            o.position.set(cx + Math.cos(th) * r * 10 * R, cy + 3 + h * 7 * R, cz + Math.sin(th) * r * 10 * R)
             // mặt lá quay ra ngoài, đuôi chúc xuống
             o.rotation.set(-h * 0.7 + (rnd(i + 1) - 0.5) * 0.4, Math.PI / 2 - th + (rnd(i + 2) - 0.5) * 0.6, (rnd(i + 3) - 0.5) * 0.7, 'YXZ')
-            o.scale.setScalar(0.7 + rnd(i + 4) * 0.35)
+            o.scale.setScalar((0.7 + rnd(i + 4) * 0.35) * LEAF_SIZE)
             o.updateMatrix()
             blade.current.setMatrixAt(i, o.matrix)
             veins.current.setMatrixAt(i, o.matrix)
-            // trên sáng dưới đậm
-            const k = Math.floor((h + 0.5) / 1.5 * 2.5 + (cy - 30) / 20 * 1.5 + rnd(i + 5))
-            blade.current.setColorAt(i, color.set(GREENS[Math.max(0, Math.min(4, k))]))
+            // trên và ngoài sáng, dưới và trong tối
+            const k = Math.floor((h + 0.5) / 1.5 * 2.5 + (tip[1] - 30) / 20 * 1.5 + (depth - 0.9) * 5 + rnd(i + 5) + 1)
+            blade.current.setColorAt(i, color.set(GREENS[Math.max(0, Math.min(GREENS.length - 1, k))]))
         }
         blade.current.instanceMatrix.needsUpdate = veins.current.instanceMatrix.needsUpdate = true
         blade.current.instanceColor!.needsUpdate = true
@@ -113,7 +129,7 @@ export function BodhiTree() {
         <>
             <Voxels items={maple} />
             <Leaves />
-            <WindChime position={[3, 26, 25]} />
+            <WindChime position={fit([3, 26, 25])} />
         </>
     )
 }
