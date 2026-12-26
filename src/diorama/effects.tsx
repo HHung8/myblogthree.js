@@ -8,12 +8,12 @@ import { hash, HOT } from './voxel'
 /* ───────────── Lửa (hạt voxel), than hồng, khói ───────────── */
 const FLAME = {
   height: 28,
-  width: 10,
+  width: 16,
   particleBase: 1.1,
   particleGrow: 3.5,
   speed: 1.5,
   glowScale: 1.2,
-  light: 4,
+  light: 5,
 }
 
 export function Flame({ count = 170 }: { count?: number }) {
